@@ -1,0 +1,68 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="800effed-0e5a-4972-8225-2d1eabcf3fb3">
+    <name>Uživatelé: Podřízené účty v organizační jednotce</name>
+    <description>Kolekce podřízených účtů v OU</description>
+    <documentation>Kolekce podřízených účtů v organizačních jednotkách (OU). Obsahuje všechny pracovníky, kteří jsou členy specifických organizačních jednotek.</documentation>
+    <type>UserType</type>
+    <filter>
+        <q:and>
+            <q:not>
+                <q:equal>
+                    <q:matching>polyStringStrict</q:matching>
+                    <q:path>name</q:path>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[return midpoint.principal.focus.name
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </q:equal>
+            </q:not>
+            <q:ref>
+                <q:path>parentOrgRef/@/archetypeRef</q:path>
+                <q:value>
+                    <oid>4b6220ba-ebf5-42b7-9d77-d30159f7cdbe</oid>
+                </q:value>
+            </q:ref>
+            <q:equal>
+                <q:path>parentOrgRef/@/name</q:path>
+                <expression>
+                    <queryInterpretationOfNoValue>filterNone</queryInterpretationOfNoValue>
+                    <script>
+                        <code>
+<![CDATA[import javax.xml.namespace.QName
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.prism.xml.ns._public.query_3.QueryType
+import com.evolveum.midpoint.prism.impl.marshaller.QueryConverterImpl
+import com.evolveum.midpoint.schema.util.MiscSchemaUtil
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+import com.evolveum.midpoint.prism.query.ObjectQuery
+
+
+def actor = midpoint.principal.focus
+
+for (ObjectReferenceType orgRef in actor?.getParentOrgRef()) {
+    if (orgRef?.getRelation()?.getLocalPart()?.equals("manager")) {
+        OrgType managedOrg = midpoint.resolveReference(orgRef)
+        if (managedOrg.archetypeRef?.getFirst()?.getOid()?.equals("4b6220ba-ebf5-42b7-9d77-d30159f7cdbe")) {
+            return managedOrg?.getName()
+        }
+    }
+}
+]]>
+                    </code>
+                    </script>
+                </expression>
+            </q:equal>
+        </q:and>
+    </filter>
+</objectCollection>

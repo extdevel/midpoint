@@ -1,0 +1,106 @@
+<archetype
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="1df87d68-d72e-4594-8831-b83a69ee2639">
+    <name>Archetyp MŽP: Pracovní místo</name>
+    <description>Archetyp pracovního místa</description>
+    <documentation>Archetyp definující polohu a chování pracovních míst (work place) ze systému EKLIS v midPointu. Pracovní místa představují konkrétní funkce a pozice v organizaci.</documentation>
+
+    <archetypePolicy>
+        <objectTemplateRef oid="6c2ceafe-8a4e-49f9-96d9-0eb29a626f12" />
+        <assignmentHolderRelationApproach>closed</assignmentHolderRelationApproach>
+        <display>
+            <label>Pracovní místo</label>
+            <pluralLabel>Pracovní místa</pluralLabel>
+            <tooltip>Pracovní místo</tooltip>
+            <icon>
+                <cssClass>fa fa-briefcase</cssClass>
+                <color>Goldenrod</color>
+            </icon>
+        </display>
+        <adminGuiConfiguration>
+            <objectDetails>
+                <type>RoleType</type>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>policyRuleAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>focusMappingsAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>serviceAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>focusMappingsInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>serviceInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>policyRuleInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>inducedEntitlements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>activation</identifier>
+                    <display>
+                        <label>Platnost</label>
+                    </display>
+                    <displayOrder>16</displayOrder>
+                    <panelType>activation</panelType>
+                </panel>
+                <panel>
+                    <identifier>password</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusTriggers</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusCases</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>applicablePolicies</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+            </objectDetails>
+        </adminGuiConfiguration>
+    </archetypePolicy>
+</archetype>

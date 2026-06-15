@@ -1,0 +1,35 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="dc339940-1079-4c82-86f4-322733b20a8f">
+    <name>EKLIS: Rekonciliace pracovníků</name>
+    <description>Rekonciliace uživatelů z EKLIS</description>
+    <documentation>Tato úloha provádí rekonciliaci uživatelů ze systému EKLIS s midPointem.</documentation>
+    <assignment>
+        <targetRef oid="00000000-0000-0000-0000-000000000501" relation="org:default" type="c:ArchetypeType"/>
+        <activation/>
+    </assignment>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" relation="org:default" type="c:UserType"/>
+    <executionState>closed</executionState>
+    <schedulingState>closed</schedulingState>
+    <objectRef oid="1528d9ae-2d22-461e-945e-26938d9f5645" relation="org:default" type="c:ResourceType"/>
+    <binding>loose</binding>
+    <indestructible>true</indestructible>
+    <activity>
+        <work>
+            <reconciliation>
+                <resourceObjects>
+                    <resourceRef oid="1528d9ae-2d22-461e-945e-26938d9f5645" relation="org:default" type="c:ResourceType"/>
+                    <kind>account</kind>
+                    <intent>uzivatel</intent>
+                    <objectclass>ri:AccountObjectClass</objectclass>
+                </resourceObjects>
+            </reconciliation>
+        </work>
+    </activity>
+</task>

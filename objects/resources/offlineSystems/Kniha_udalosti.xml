@@ -1,0 +1,22 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:conf="http://midpoint.evolveum.com/xml/ns/public/connector/builtin-1/bundle/com.evolveum.midpoint.provisioning.ucf.impl.builtin/ManualConnector"
+          oid="38fc09f0-c319-4e09-9d86-a7325ebbd481">
+    <name>Kniha událostí</name>
+    <description>Offline systém kniha událostí</description>
+    <documentation>Offline zdroj dat pro knihu událostí. Umožňuje manuální evidenci a správu událostí bez přístupu do online systému.</documentation>
+    <super>
+        <resourceRef oid="e8e0d32e-77f4-47c7-b3a0-f1cd52a43a41"/>
+    </super>
+    <connectorConfiguration/>
+    <business>
+        <operatorRef oid="a5fdee8c-8247-4d56-9935-6661cb44bf37"
+                     relation="org:default"
+                     type="c:RoleType" />
+        <operatorActionMaxDuration>P7D</operatorActionMaxDuration>
+    </business>
+</resource>

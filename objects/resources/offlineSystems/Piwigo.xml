@@ -1,0 +1,22 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:conf="http://midpoint.evolveum.com/xml/ns/public/connector/builtin-1/bundle/com.evolveum.midpoint.provisioning.ucf.impl.builtin/ManualConnector"
+          oid="9f497ac2-e60c-488b-9d4c-bf7a757b08e2">
+    <name>Piwigo</name>
+    <description>Offline systém Piwigo</description>
+    <documentation>Offline zdroj dat pro Piwigo (galerie fotek). Umožňuje manuální správu účtů bez přístupu do online Piwigo galerie.</documentation>
+    <super>
+        <resourceRef oid="e8e0d32e-77f4-47c7-b3a0-f1cd52a43a41"/>
+    </super>
+    <connectorConfiguration/>
+    <business>
+        <operatorRef oid="61cf7d24-22b7-4cbc-989d-c6eca9377c72"
+                     relation="org:default"
+                     type="c:RoleType" />
+        <operatorActionMaxDuration>P7D</operatorActionMaxDuration>
+    </business>
+</resource>

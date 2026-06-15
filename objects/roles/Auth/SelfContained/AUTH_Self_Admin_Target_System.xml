@@ -1,0 +1,132 @@
+<role
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        oid="f7c01039-c4e1-4fa5-ac9a-4fbb4686914e">
+    <name>AUTH-R: Administrátor koncového systému</name>
+    <displayName>AUTH-R: Administrátor koncového systému</displayName>
+    <description>Autorizační role pro správce koncových systémů</description>
+    <documentation>Tata role poskytuje opravneni pro administratory koncovych systemu. Uzivatelum s touto roli jsou umozneny vsi administratorske operace na koncovych systemech.</documentation>
+
+    <parentOrgRef oid="$(midpoint.kr.ou.authRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- Autorizační role -->
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.authRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- Autorizační role -->
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.authRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- Autorizační role -->
+    </roleMembershipRef>
+
+    <assignment>
+        <targetRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: Auth Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Auth Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Auth Role -->
+    </roleMembershipRef>
+
+    <authorization>
+        <name>gui-all-users</name>
+        <decision>allow</decision>
+        <description>
+            Allow access to all users in GUI.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#workItem</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#myWorkItems</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#caseDetails</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#resourceDetails</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#userDetails</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roleDetails</action>
+    </authorization>
+
+    <c:authorization>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#completeWorkItem</action>
+        <c:object>
+            <parent>
+                <type>CaseType</type>
+                <path>workItem</path>
+            </parent>
+            <c:assignee>
+                <c:special>self</c:special>
+            </c:assignee>
+        </c:object>
+    </c:authorization>
+
+    <authorization>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+        <object>
+            <type>ObjectCollectionType</type>
+            <filter>
+                <q:inOid>
+                    <q:value>00000000-0000-0000-0000-000000000344</q:value>	<!-- My cases -->
+                </q:inOid>
+            </filter>
+        </object>
+    </authorization>
+
+    <c:authorization>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+        <object>
+            <type>ResourceType</type>
+        </object>
+        <object>
+            <type>ConnectorType</type>
+        </object>
+    </c:authorization>
+
+    <authorization>
+        <name>cases-get</name>
+        <description>
+            Allow to see the requester of the operation that is being approved and the current delta.
+            In order for the approver to see other properties (e.g. history of the approvals) please allow read access
+            to other items as well.
+
+            !!!NEFUNGUJE AUTORIZACE OD EVOLVEA!!! - v případě omezení na určité atributy případu nelze zobrazit např. komentář žadatele
+            - standardní uživatel je omezen tím, že nemá k dispozici kolekci zobrazující veškeré případy a navíc je zde použita pouze auth. neumožňující vyhledávání
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+        <object>
+            <type>CaseType</type>
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>all-operations-with-shadows</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#delete</action>
+        <object>
+            <type>ShadowType</type>
+        </object>
+    </authorization>
+
+    <indestructible>true</indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+</role>

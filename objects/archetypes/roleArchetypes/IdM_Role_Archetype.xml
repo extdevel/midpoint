@@ -1,0 +1,117 @@
+<archetype
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="98100002-9d08-40e1-aaa2-508673b1e4dd">
+    <name>Archetyp MŽP: IdM role</name>
+    <description>Role IdM</description>
+    <documentation>Archetyp pro IdM role, které jsou specifické pro systém správy identit. Slouží pro správu identit a jejich přístupových práv.</documentation>
+
+    <archetypePolicy>
+        <objectTemplateRef oid="70000029-5243-46af-bd47-57f5266f4931"/>
+        <assignmentHolderRelationApproach>closed</assignmentHolderRelationApproach>
+        <display>
+            <label>IdM role</label>
+            <pluralLabel>IdM role</pluralLabel>
+            <tooltip>IdM role</tooltip>
+            <icon>
+                <cssClass>fa fa-university</cssClass>
+                <color>DarkRed</color>
+            </icon>
+        </display>
+        <adminGuiConfiguration>
+            <objectDetails>
+                <type>RoleType</type>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>policyRuleAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>focusMappingsAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>serviceAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>allAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>constructionAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>roleAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>activation</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>password</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusTriggers</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusCases</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>applicablePolicies</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>roleGovernance</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>projections</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+            </objectDetails>
+        </adminGuiConfiguration>
+    </archetypePolicy>
+
+    <assignment>
+        <assignmentRelation>
+            <description>Přiřazení pracovníků (default)</description>
+            <holderArchetypeRef oid="90000001-8115-44e9-b05b-8982c33a6e2b"/>
+            <relation>default</relation>
+        </assignmentRelation>
+    </assignment>
+
+</archetype>

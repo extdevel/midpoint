@@ -1,0 +1,22 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:conf="http://midpoint.evolveum.com/xml/ns/public/connector/builtin-1/bundle/com.evolveum.midpoint.provisioning.ucf.impl.builtin/ManualConnector"
+          oid="14a7624f-febf-4b6f-b3a0-3452ca84aa59">
+    <name>Zimbra e-mail</name>
+    <description>Offline systém Zimbra e-mail</description>
+    <documentation>Offline zdroj dat pro Zimbra e-mailový server. Umožňuje manuální správu e-mailových účtů bez přístupu do online Zimbra serveru.</documentation>
+    <super>
+        <resourceRef oid="e8e0d32e-77f4-47c7-b3a0-f1cd52a43a41"/>
+    </super>
+    <connectorConfiguration/>
+    <business>
+        <operatorRef oid="64139150-d1ef-4b7e-bef2-05b8f9d23b5f"
+                     relation="org:default"
+                     type="c:RoleType" />
+        <operatorActionMaxDuration>P7D</operatorActionMaxDuration>
+    </business>
+</resource>

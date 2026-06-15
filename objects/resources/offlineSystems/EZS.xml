@@ -1,0 +1,22 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:conf="http://midpoint.evolveum.com/xml/ns/public/connector/builtin-1/bundle/com.evolveum.midpoint.provisioning.ucf.impl.builtin/ManualConnector"
+          oid="566486c7-216a-4b97-8a50-aea30c9cf1f9">
+    <name>EZS</name>
+    <description>Offline systém EZS</description>
+    <documentation>Offline zdroj dat pro EZS. Umožňuje manuální správu účtů s omezeným přístupem bez online připojení.</documentation>
+    <super>
+        <resourceRef oid="e8e0d32e-77f4-47c7-b3a0-f1cd52a43a41"/>
+    </super>
+    <connectorConfiguration/>
+    <business>
+        <operatorRef oid="c7126ddf-6afc-4425-964c-bbcb8b25a010"
+                     relation="org:default"
+                     type="c:RoleType" />
+        <operatorActionMaxDuration>P7D</operatorActionMaxDuration>
+    </business>
+</resource>

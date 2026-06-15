@@ -1,0 +1,124 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="4324841e-7329-4a3f-9bc2-3c19255d0033">
+
+    <name>Rekonciliační report: napojení na identity</name>
+    <description>Zobrazuje účty v koncových systémech a jejich napojení na identity v aplikaci, s možností filtrování podle koncového systému</description>
+    <documentation>Report pro kontrolu stavu synchronizace a napojeni uctu v zdroju dat na jejich vlastniky v systemu IdM. Umoznuje filtrovat podle jednotlivych zdroju a zobrazit podrobne informace o vzajemnem mapovani uctu a identit.</documentation>
+
+    <assignment>
+        <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <filter>
+                <q:and>
+                    <q:equal>
+                        <q:path>resourceOid</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <script>
+                                <code>
+<![CDATA[return resourceRef?.oid
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </q:equal>
+                    <q:equal>
+                        <q:path>kind</q:path>
+                        <q:value>ACCOUNT</q:value>
+                    </q:equal>
+                </q:and>
+            </filter>
+            <baseCollectionRef>
+                <collectionRef oid="00000000-0000-0000-0001-000000000008" relation="org:default" type="c:ObjectCollectionType">
+                    <!-- All shadows -->
+                </collectionRef>
+            </baseCollectionRef>
+        </collection>
+        <view>
+            <column>
+                <name>nameColumn</name>
+                <path>name</path>
+                <display>
+                    <label>Účet</label>
+                </display>
+            </column>
+            <column>
+                <name>resourceColumn</name>
+                <path>resourceRef</path>
+                <previousColumn>nameColumn</previousColumn>
+            </column>
+            <column>
+                <name>intentColumn</name>
+                <path>intent</path>
+                <display>
+                    <label>Záměr (intent)</label>
+                </display>
+                <previousColumn>resourceColumn</previousColumn>
+            </column>
+            <column>
+                <name>situationColumn</name>
+                <path>synchronizationSituation</path>
+                <previousColumn>intentColumn</previousColumn>
+            </column>
+            <column>
+                <name>ownerColumn</name>
+                <display>
+                    <label>Vlastník</label>
+                </display>
+                <previousColumn>situationColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+query = midpoint.getPrismContext().queryFor(FocusType.class)
+        .item(FocusType.F_LINK_REF).ref(object.getOid())
+        .build()
+
+def owners = midpoint.repositoryService.searchObjects(FocusType.class, query, null, midpoint.getCurrentResult()).getList()
+def names = []
+owners?.each {
+    names.add(it?.name)
+}
+return names?.join(',')
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>synchTimestampColumn</name>
+                <path>synchronizationTimestamp</path>
+                <previousColumn>ownerColumn</previousColumn>
+            </column>
+            <type>ShadowType</type>
+        </view>
+        <parameter>
+            <name>resourceRef</name>
+            <type>c:ObjectReferenceType</type>
+            <targetType>c:ResourceType</targetType>
+            <display>
+                <label>
+                    <orig>Resource</orig>
+                    <translation>
+                        <key>ObjectTypeGuiDescriptor.resource</key>
+                    </translation>
+                </label>
+            </display>
+        </parameter>
+    </objectCollection>
+</report>

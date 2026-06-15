@@ -1,0 +1,27 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3" xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3" xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3" xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="6aac8b6c-6f8d-49b5-a9d6-d11f3472195d">
+    <name>EKLIS: Import pracovních míst</name>
+    <description>Import funkčních míst z EKLIS</description>
+    <documentation>Tato úloha importuje funkcní místa (pracovní pozice) ze systému EKLIS do midPoint.</documentation>
+    <assignment>
+        <targetRef oid="00000000-0000-0000-0000-000000000503" relation="org:default" type="c:ArchetypeType"/>
+        <activation/>
+    </assignment>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" relation="org:default" type="c:UserType"/>
+    <executionState>closed</executionState>
+    <schedulingState>closed</schedulingState>
+    <objectRef oid="1528d9ae-2d22-461e-945e-26938d9f5645" relation="org:default" type="c:ResourceType"/>
+    <binding>loose</binding>
+    <indestructible>true</indestructible>
+    <activity>
+        <work>
+            <import>
+                <resourceObjects>
+                    <resourceRef oid="1528d9ae-2d22-461e-945e-26938d9f5645" relation="org:default" type="c:ResourceType"/>
+                    <kind>entitlement</kind>
+                    <intent>pracovnimisto</intent>
+                    <objectclass>ri:CustomWorkPlaceObjectClass</objectclass>
+                </resourceObjects>
+            </import>
+        </work>
+    </activity>
+</task>

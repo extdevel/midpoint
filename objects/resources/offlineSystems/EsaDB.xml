@@ -1,0 +1,22 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:conf="http://midpoint.evolveum.com/xml/ns/public/connector/builtin-1/bundle/com.evolveum.midpoint.provisioning.ucf.impl.builtin/ManualConnector"
+          oid="e27a86c7-9fd0-487f-90d4-166465b079d3">
+    <name>EsaDB</name>
+    <description>Offline systém EsaDB</description>
+    <documentation>Offline zdroj dat pro systém EsaDB. Umožňuje manuální správu účtů v EsaDB s omezeným přístupem bez síťového připojení.</documentation>
+    <super>
+        <resourceRef oid="e8e0d32e-77f4-47c7-b3a0-f1cd52a43a41"/>
+    </super>
+    <connectorConfiguration/>
+    <business>
+        <operatorRef oid="d4e5e15f-8b1f-4a61-8159-5055a8b460c9"
+                     relation="org:default"
+                     type="c:RoleType" />
+        <operatorActionMaxDuration>P7D</operatorActionMaxDuration>
+    </business>
+</resource>

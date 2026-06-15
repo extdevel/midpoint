@@ -1,0 +1,21 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="6c2ceafe-8a4e-49f9-96d9-0eb29a626f12">
+    <name>Pracovní místo: Globální šablona</name>
+    <description>Globální šablona pro pracovní místa</description>
+    <documentation>Globální šablona, která kombinuje všechny dílčí šablony pro pracovní místa:
+- Globální šablonu pro ALL (základní nastavení)
+- Assignment Template (přiřazení rolí)
+- GUI Template (nastavení uživatelského rozhraní)
+- WorkPlace Template (základní mapování)</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="0296f864-7c2e-46ae-9e73-b1cd80b55bbb"/>
+    <includeRef oid="63179064-c99e-43ba-9dfa-7b4d765bd7d0"/>
+    <includeRef oid="ef993b4b-f5a5-49d1-b2b8-ae639052e90f"/>
+    <includeRef oid="4d2d7df1-1b53-477e-b7d9-dc20a75d8731"/>
+</objectTemplate>

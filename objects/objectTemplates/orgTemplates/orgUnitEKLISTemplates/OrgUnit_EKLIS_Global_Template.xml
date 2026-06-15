@@ -1,0 +1,22 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="b368aedf-6817-4d46-a921-07cacb47481f">
+    <name>Organizační jednotka EKLIS: Globální šablona</name>
+    <description>Globální šablona pro organizační jednotky z EKLIS</description>
+    <documentation>Globální šablona, která kombinuje všechny dílčí šablony a globální šablonu pro EKLIS organizační jednotky.
+Zahrnuje:
+- Globální šablonu pro ALL (základní nastavení)
+- Assignment Template pro EKLIS (přiřazení rolí)
+- GUI Template pro EKLIS (uživatelské rozhraní)
+- EKLIS specifickou šablonu (mapování EKLIS dat)</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="0296f864-7c2e-46ae-9e73-b1cd80b55bbb"/>
+    <includeRef oid="5764d16f-c1a1-496e-a3fd-fcf489080263"/>
+    <includeRef oid="48245b0d-90ff-4485-aec5-0425cd06a0c8"/>
+    <includeRef oid="29088166-cab1-496f-afb3-dc68eebbc702"/>
+</objectTemplate>

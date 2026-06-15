@@ -1,0 +1,70 @@
+<role
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        oid="f322b89a-19dc-4586-bc19-dd358c996456">
+    <name>AUTH-R: Administrátor OpenVPN</name>
+    <displayName>AUTH-R: Administrátor OpenVPN</displayName>
+    <description>Autorizační role pro správce systému OpenVPN</description>
+    <documentation>Tata role poskytuje opravneni pro administratory systemu OpenVPN.
+Uzivatelum s touto roli jsou umozneny vsi administratorske operace v danem systemu.
+Role je autorizacni roli bez moznosti samovolneho zadosti.</documentation>
+
+    <parentOrgRef oid="$(midpoint.kr.ou.authRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- Autorizační role -->
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.authRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- Autorizační role -->
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.authRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- Autorizační role -->
+    </roleMembershipRef>
+
+    <assignment>
+        <targetRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: Auth Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Auth Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Auth Role -->
+    </roleMembershipRef>
+
+    <inducement>
+        <description>Inducement pro autorizaci v koncovém systému – Správce</description>
+        <targetRef
+                oid="f7c01039-c4e1-4fa5-ac9a-4fbb4686914e"
+                type="c:RoleType"
+                relation="default" />
+        <focusType>UserType</focusType>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+        </orderConstraint>
+    </inducement>
+
+    <indestructible>true</indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+
+</role>

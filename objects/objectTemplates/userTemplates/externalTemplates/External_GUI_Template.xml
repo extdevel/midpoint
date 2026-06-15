@@ -1,0 +1,675 @@
+<objectTemplate
+	xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+	xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+	xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+	xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+	oid="86a7a992-90a9-4c68-bcc1-a70ac0a43155">
+	<name>Externista: GUI šablona</name>
+	<description>Šablona pro grafické rozhraní a prezentační vrstvu externisty s validacemi a omezeními přístupu</description>
+	<documentation>GUI šablona, která kombinuje definice položek uživatelského rozhraní, validační pravidla a konfiguraci omezení přístupu pro externisty.</documentation>
+
+	<item>
+		<c:description>Pole názvu externisty – pouze pro čtení, bez možnosti změny</c:description>
+		<ref>name</ref>
+		<emphasized>true</emphasized>
+		<c:displayOrder>0</c:displayOrder>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:access>
+				<modify>false</modify>
+				<add>false</add>
+			</c:access>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Pole osobního čísla externisty – pouze pro čtení, bez možnosti změny</c:description>
+		<ref>personalNumber</ref>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:access>
+				<read>true</read>
+				<modify>false</modify>
+				<add>false</add>
+			</c:access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Křestní jméno externisty – povinné pole pro vpisování do systému</c:description>
+		<ref>givenName</ref>
+		<c:displayName>Křestní jméno</c:displayName>
+		<c:help>Křestní jméno. Povinný údaj.</c:help>
+		<c:displayOrder>1</c:displayOrder>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Příjmení externisty – povinné pole pro vpisování do systému</c:description>
+		<ref>familyName</ref>
+		<c:displayName>Příjmení</c:displayName>
+		<c:help>Příjmení. Povinný údaj.</c:help>
+		<c:displayOrder>2</c:displayOrder>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Celé jméno externisty – pouze pro čtení, generuje se automaticky z křestního jména a příjmení</c:description>
+		<ref>fullName</ref>
+		<emphasized>true</emphasized>
+		<displayName>Celé jméno</displayName>
+		<help>Celé jméno uživatele. Generuje se automaticky ze jména a příjmení.</help>
+		<c:displayOrder>3</c:displayOrder>
+		<limitations>
+			<layer>presentation</layer>
+			<access>
+				<add>false</add>
+				<read>true</read>
+				<modify>false</modify>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<c:description>Titul před jménem externisty – volitelné pole pro vpisování</c:description>
+		<ref>honorificPrefix</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Titul před</c:displayName>
+		<c:help>Titul před</c:help>
+		<c:displayOrder>4</c:displayOrder>
+	</item>
+
+	<item>
+		<c:description>Titul za jménem externisty – volitelné pole pro vpisování</c:description>
+		<ref>honorificSuffix</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Titul za</c:displayName>
+		<c:help>Titul za</c:help>
+		<c:displayOrder>5</c:displayOrder>
+	</item>
+
+	<item>
+		<c:description>Mobilní telefon externisty – povinné pole s validací formátu</c:description>
+		<ref>telephoneNumber</ref>
+		<c:displayName>Mobilní telefon</c:displayName>
+		<c:help>Číslo mobilního telefonu musí obsahovat pouze číslice a nebo znak "+" na první pozici následovaný číslicemi. Příklady: 999888777, +420999888777, +42099888777, +4599887766. Povinný údaj.</c:help>
+		<c:displayOrder>6</c:displayOrder>
+		<emphasized>true</emphasized>
+		<validation>
+			<server>
+				<expression>
+					<script>
+						<code><![CDATA[import com.evolveum.midpoint.schema.result.OperationResult
+import com.evolveum.midpoint.schema.result.OperationResultStatus
+
+
+// workaround pro bug MP - kdyz to neni externista, tak jdeme pryc
+if (!midpoint.getArchetypeOids(object)?.grep('90000004-1950-42b0-a2e8-3c2eb8a3a969')) return null
+
+if (!input || input ==~ "^\\d{6,}\$" || input ==~ "^(\\+\\d{6,})\$") return null
+
+def result = new OperationResult("Validate phone line")
+result.setMessage("Číslo mobilu je v nesprávném tvaru. Číslo musí obsahovat pouze číslice anebo znak '+' na první pozici následovaný číslicemi. Příklady: 999888777, +420999888777, +42099888777, +4599887766.")
+result.setStatus(OperationResultStatus.FATAL_ERROR)
+return result.createOperationResultType()
+]]></code>
+					</script>
+				</expression>
+			</server>
+		</validation>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>E-mail externisty – povinné pole s validací formátu e-mailové adresy</c:description>
+		<ref>emailAddress</ref>
+		<c:displayName>Email</c:displayName>
+		<c:help>Email. Povinný údaj.</c:help>
+		<c:displayOrder>7</c:displayOrder>
+		<emphasized>true</emphasized>
+		<validation>
+			<server>
+				<expression>
+					<script>
+						<code><![CDATA[import com.evolveum.midpoint.schema.result.OperationResult
+import com.evolveum.midpoint.schema.result.OperationResultStatus
+
+// workaround pro bug MP - kdyz to neni externista, tak jdeme pryc
+if (!midpoint.getArchetypeOids(object)?.grep('90000004-1950-42b0-a2e8-3c2eb8a3a969')) return null
+
+if (!input || input ==~ "^[a-zA-Z0-9\\._%+-]+@[a-zA-Z0-9\\.-]+\\.[A-Za-z]{2,8}\$") return null
+
+def result = new OperationResult("Validate email")
+result.setMessage("Email je v nesprávném tvaru.")
+result.setStatus(OperationResultStatus.FATAL_ERROR)
+return result.createOperationResultType()
+]]></code>
+					</script>
+				</expression>
+			</server>
+		</validation>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Firma externisty – povinné pole pro specifikaci organizace</c:description>
+		<ref>organization</ref>
+		<c:displayName>Firma</c:displayName>
+		<c:help>Firma. Povinný údaj</c:help>
+		<c:displayOrder>8</c:displayOrder>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Datum počátku platnosti účtu externisty – povinné pole pro specifikaci počátku správy</c:description>
+		<ref>activation/validFrom</ref>
+		<c:displayOrder>9</c:displayOrder>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Datum vypršení platnosti účtu externisty – povinné pole s validací na maximum 1 roku</c:description>
+		<ref>activation/validTo</ref>
+		<c:displayOrder>10</c:displayOrder>
+		<emphasized>true</emphasized>
+		<validation>
+			<server>
+				<expression>
+					<script>
+						<code><![CDATA[import com.evolveum.midpoint.schema.result.OperationResult
+import com.evolveum.midpoint.schema.result.OperationResultStatus
+import org.apache.commons.lang3.time.DateUtils
+
+// workaround pro bug MP - kdyz to neni externista, tak jdeme pryc
+if (!midpoint.getArchetypeOids(object)?.grep('90000004-1950-42b0-a2e8-3c2eb8a3a969')) return null
+
+def currentDate = new GregorianCalendar()
+currentDate?.setTime(DateUtils.truncate(currentDate?.getTime(), Calendar.DAY_OF_MONTH))
+
+def result = new OperationResult("Validate date")
+
+def dateTo = object?.activation?.validTo?.toGregorianCalendar()
+
+// kdyz neni vyplnene datum do, tak ho vygenerujeme automaticky
+if (!dateTo) return null
+
+dateTo?.setTime(DateUtils.truncate(dateTo?.getTime(), Calendar.DAY_OF_MONTH))
+
+currentDate?.add(GregorianCalendar.YEAR, 1)
+
+//lhutu lze prodlouzit o 14 dní dříve než dojde k expiraci, to je potreba brat v potaz, jinak to zablokuje dalsi praci
+currentDate?.add(GregorianCalendar.DAY_OF_MONTH, 14)
+
+if (dateTo?.after(currentDate)) {
+	result.setMessage("Datum \"Platný do\" je vyšší, než 1 rok dopředu. Upravte datum \"Platný do\".")
+} else {
+	return null
+}
+result.setStatus(OperationResultStatus.FATAL_ERROR)
+return result.createOperationResultType()
+]]></code>
+					</script>
+				</expression>
+			</server>
+		</validation>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Reference na garanta externisty – povinné pole s validací, že garant je platný zaměstnanec</c:description>
+		<ref>extension/garantRef</ref>
+		<c:displayOrder>11</c:displayOrder>
+		<emphasized>true</emphasized>
+		<validation>
+			<server>
+				<expression>
+					<script>
+						<code><![CDATA[import com.evolveum.midpoint.schema.result.OperationResult
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ActivationStatusType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.UserType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.FocusType
+import com.evolveum.midpoint.schema.result.OperationResultStatus
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import com.evolveum.midpoint.prism.path.ItemPath
+import javax.xml.namespace.QName
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+
+// workaround pro bug MP - kdyz to neni externista, tak jdeme pryc
+if (!midpoint.getArchetypeOids(object)?.grep('90000004-1950-42b0-a2e8-3c2eb8a3a969')) return null
+
+def garantOids = []
+def result = new OperationResult("Validate garant")
+if (input?.oid) garantOids.add(input?.oid)
+
+if (basic.isEmpty(garantOids)) {
+	result.setMessage("Nebyl vložen garant. Garanti mohou být pouze interní pracovníci.")
+	result.setStatus(OperationResultStatus.FATAL_ERROR)
+	return result.createOperationResultType()
+}
+
+def ARCHETYPE_ZAM_OID = '90000001-8115-44e9-b05b-8982c33a6e2b'
+
+// dotazeme se na pridane garanty, jestli maji pozadovany archetyp
+ObjectQuery queryUser = prismContext.queryFor(UserType.class)
+		.id(garantOids.toArray(new String[0]))
+		.and()
+		.block()
+		.item(FocusType.F_ARCHETYPE_REF).ref(ARCHETYPE_ZAM_OID)
+		.endBlock()
+		.build()
+def allUsers = midpoint.repositoryService.searchObjects(UserType.class, queryUser, createNoFetchCollection(), midpoint.getCurrentResult()).getList()
+// pokud se pocet nalezenych garantu rovna pridanym garantum, tak maji vsichni spravny archetyp
+// jinak by byl pocet nalezenych garantu mensi nez pocet pridanych garantu a to je spatne
+// pokud se pocet garantu nerovna, tak zobrazime chybovou hlasku
+if (!allUsers || !allUsers?.size()?.equals(garantOids?.size())) {
+	// pocet garantu nesedi, tak vypiseme chybu
+	result.setMessage("Byl vložen neplatný garant. Garanti mohou být pouze pracovníci.")
+	result.setStatus(OperationResultStatus.FATAL_ERROR)
+	return result.createOperationResultType()
+}
+
+// kontrola platnosti vlozenych garantu
+for (u in allUsers) {
+	if (u?.asObjectable()?.activation?.effectiveStatus == ActivationStatusType.DISABLED) {
+		result.setMessage("Byl vložen neplatný garant: " + u?.getName() + ". Garanti mohou být pouze platné pracovníci.")
+		result.setStatus(OperationResultStatus.FATAL_ERROR)
+		return result.createOperationResultType()
+	}
+}
+
+// vsechno je OK, vratime null
+return null
+]]></code>
+					</script>
+				</expression>
+			</server>
+		</validation>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<c:minOccurs>1</c:minOccurs>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Popis externisty – volitelné pole pro poznámky a doplňující informace</c:description>
+		<ref>description</ref>
+		<emphasized>true</emphasized>
+		<c:displayOrder>12</c:displayOrder>
+	</item>
+
+	<item>
+		<c:description>Stát externisty – volitelné pole pro specifikaci země pobytu</c:description>
+		<ref>extension/country</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Stát</c:displayName>
+		<c:help>Stát (např. "Czech Republic")</c:help>
+		<c:displayOrder>14</c:displayOrder>
+	</item>
+
+	<item>
+		<c:description>Zkratka státu externisty – volitelné pole pro specifikaci ISO kódu země</c:description>
+		<ref>extension/countryCode</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Zkratka státu</c:displayName>
+		<c:help>Zkratka státu (např. "CZ")</c:help>
+		<c:displayOrder>13</c:displayOrder>
+	</item>
+
+	<item>
+		<c:description>Email aliasy externisty - editovatelne pole pro spravovani dodatecnych emailovych adres</c:description>
+		<ref>extension/emailAliases</ref>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>true</add>
+				<modify>true</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Preferovany jazyk externisty - editovatelne pole pro nastaveni jazykoveho prostredi</c:description>
+		<ref>preferredLanguage</ref>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>true</add>
+				<modify>true</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Cislo mistnosti externisty - editovatelne pole pro specifikaci mistenosti</c:description>
+		<ref>extension/roomNumber</ref>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<modify>true</modify>
+				<add>true</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Cislo pristupistu karty externisty - editovatelne pole pro spravovani pristupu do budovy</c:description>
+		<ref>extension/accessCardNumber</ref>
+		<emphasized>true</emphasized>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<modify>true</modify>
+				<add>true</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Reference na hlavní organizační jednotku externisty – editovatelné pole pro zařazení do struktury</c:description>
+		<ref>extension/ppvMainOrgUnitRef</ref>
+		<emphasized>true</emphasized>
+		<displayName>Zařazení do organizační jednotky</displayName>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<modify>true</modify>
+				<add>true</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Heslo externisty – pouze pro čtení, bez možnosti změny primo v GUI</c:description>
+		<ref>credentials/password/value</ref>
+		<emphasized>true</emphasized>
+		<limitations>
+			<layer>presentation</layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<c:description>Spravovaci stav aktivace uctu externisty - editovatelne pole pro zmenu stavu aktivace</c:description>
+		<ref>activation/administrativeStatus</ref>
+		<emphasized>true</emphasized>
+		<limitations>
+			<layer>presentation</layer>
+			<c:minOccurs>0</c:minOccurs>
+		</limitations>
+	</item>
+
+	<!-- ignorovane polozky -->
+
+	<item>
+		<c:description>Jmeno hesla - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>credentials/password/name</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Napoveda hesla - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>credentials/password/hint</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>ID pracovnika - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>extension/workforceID</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Pevna telefonicka linka - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>extension/pevnaLinka</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Titul externisty - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>title</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Prezdivka externisty - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>nickName</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Nakladove stredisko - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>costCenter</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Doplnkove jmeno externisty - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>additionalName</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Seznam PPV externisty - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>extension/ppvs</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Zkratka statu - ignorovane pole bez zobrazeni v GUI (duplikat)</c:description>
+		<ref>extension/countryCode</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Stát externisty - ignorovane pole bez zobrazeni v GUI (duplikat)</c:description>
+		<ref>extension/country</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<c:description>Fotografie externisty - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>jpegPhoto</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Stav zablokovani uctu - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>activation/lockoutStatus</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Cas vyprseni zablokovani uctu - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>activation/lockoutExpirationTimestamp</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Dokumentace - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>documentation</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Nakladove stredisko - ignorovane pole bez zobrazeni v GUI (duplikat)</c:description>
+		<ref>costCenter</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Organizacni jednotka - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>organizationalUnit</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Prezdivka externisty - ignorovane pole bez zobrazeni v GUI (duplikat)</c:description>
+		<ref>nickName</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Podtyp externisty - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>subtype</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Stav životního cyklu – ignorované pole bez zobrazení v GUI</c:description>
+		<ref>lifecycleState</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Preferovany jazyk - ignorovane pole bez zobrazeni v GUI (duplikat)</c:description>
+		<ref>preferredLanguage</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Casove pasmo - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>timezone</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Lokalita - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>locale</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Reference na tenanta - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>tenantRef</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Nezastupitelny - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>indestructible</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Cislo mistnosti - ignorovane pole bez zobrazeni v GUI (duplikat)</c:description>
+		<ref>extension/roomNumber</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<c:description>Domovska slozka - ignorovane pole bez zobrazeni v GUI</c:description>
+		<ref>extension/homeDirectory</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+</objectTemplate>

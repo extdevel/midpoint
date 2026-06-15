@@ -1,0 +1,20 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="b1934c8b-8408-4a1d-824a-b8d237a3b8b5">
+    <name>Role: Pracovní poměry</name>
+    <description>Kolekce PPV rolí</description>
+    <documentation>Kolekce všech pracovních poměrů (PPV Role). Obsahuje všechny role mající archetyp "MŽP PPV Archetype: Pracovní poměr".</documentation>
+    <type>RoleType</type>
+    <filter>
+        <q:ref>
+            <q:path>archetypeRef</q:path>
+            <q:value oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b"/>
+        </q:ref>
+    </filter>
+</objectCollection>

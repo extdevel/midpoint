@@ -1,0 +1,2064 @@
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="00000000-0000-0000-0000-000000000004">
+    <name>AUTH-R: Superuser</name>
+    <displayName>AUTH-R: Superuser</displayName>
+    <description>Role poskytující uživateli plnou autorizaci v systému MidPoint.</description>
+    <documentation>Tata role poskytuje plna prava pro praci se systemem MidPoint. Uzivatelum s touto roli jsou umozneny vsechny operace v systemu.</documentation>
+    <indestructible>true</indestructible>
+    <assignment>
+        <targetRef oid="00000000-0000-0000-0000-000000000320"
+                   relation="org:default"
+                   type="c:ArchetypeType"/>
+    </assignment>
+
+    <archetypeRef oid="00000000-0000-0000-0000-000000000320"
+                  relation="org:default"
+                  type="c:ArchetypeType"/>
+
+    <adminGuiConfiguration>
+        <homePage>
+            <widget>
+                <identifier>search</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>myAccesses</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>myRequests</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>myWorkItems</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>myAccounts</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>profileWidget</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>credentialsWidget</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>listResourcesWidget</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>listUsersWidget</identifier>
+                <visibility>visible</visibility>
+            </widget>
+        </homePage>
+        <c:objectDetails>
+            <c:objectDetailsPage>
+                <c:type>UserType</c:type>
+                <panel>
+                    <identifier>personal-info-panel</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>password</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panelType>roleAssignments</panelType>
+                    <visibility>automatic</visibility>
+                    <panel>
+                        <identifier>roleAssignments</identifier>
+                        <panelType>roleAssignments</panelType>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>projections</identifier>
+                    <displayOrder>6</displayOrder>
+                    <panelType>projections</panelType>
+                    <display>
+                        <label>Aplikace</label>
+                    </display>
+                    <visibility>automatic</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusCases</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>personas</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>userDelegations</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>delegatedToMe</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusTriggers</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>applications</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+                <panel>
+                    <identifier>basic</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>igaAccesses</identifier>
+                    <visibility>visible</visibility>
+                </panel>
+            </c:objectDetailsPage>
+            <c:objectDetailsPage>
+                <c:type>RoleType</c:type>
+                <c:panel>
+                    <c:identifier>history</c:identifier>
+                    <c:visibility>vacant</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>roleMembers</c:identifier>
+                    <c:visibility>vacant</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>history</c:identifier>
+                    <c:visibility>visible</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>roleMembers</c:identifier>
+                    <c:visibility>visible</c:visibility>
+                </c:panel>
+            </c:objectDetailsPage>
+            <c:objectDetailsPage>
+                <c:type>OrgType</c:type>
+                <c:panel>
+                    <c:identifier>history</c:identifier>
+                    <c:visibility>vacant</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>orgMembers</c:identifier>
+                    <c:visibility>vacant</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>history</c:identifier>
+                    <c:visibility>visible</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>orgMembers</c:identifier>
+                    <c:visibility>visible</c:visibility>
+                </c:panel>
+            </c:objectDetailsPage>
+            <c:objectDetailsPage>
+                <c:type>ServiceType</c:type>
+                <c:panel>
+                    <c:identifier>history</c:identifier>
+                    <c:visibility>vacant</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>serviceMembers</c:identifier>
+                    <c:visibility>vacant</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>history</c:identifier>
+                    <c:visibility>visible</c:visibility>
+                </c:panel>
+                <c:panel>
+                    <c:identifier>serviceMembers</c:identifier>
+                    <c:visibility>visible</c:visibility>
+                </c:panel>
+            </c:objectDetailsPage>
+            <resourceDetailsPage>
+                <panel>
+                    <identifier>rw-type-basic</identifier>
+                    <container>
+                        <identifier>basic</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.objectType.basicSettings</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/displayName</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/description</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/kind</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/intent</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/securityPolicyRef</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/default</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType</path>
+                    </container>
+                    <panelType>rw-type-basic</panelType>
+                </panel>
+                <panel>
+                    <identifier>rw-type-delineation</identifier>
+                    <container>
+                        <identifier>delineation</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.objectType.delineation</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/delineation/objectClass</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/delineation/auxiliaryObjectClass</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/delineation/searchHierarchyScope</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/delineation/filter</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/delineation/classificationCondition</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType/delineation</path>
+                    </container>
+                    <panelType>rw-type-delineation</panelType>
+                </panel>
+                <panel>
+                    <identifier>rw-attribute-limitations</identifier>
+                    <container>
+                        <identifier>limitationsMapping</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.attributes.limitation</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/limitations/access/read</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/limitations/access/add</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/limitations/access/modify</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/limitations/minOccurs</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/limitations/maxOccurs</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/limitations/processing</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType/attribute/limitations</path>
+                    </container>
+                    <panelType>rw-attribute-limitations</panelType>
+                </panel>
+                <panel>
+                    <identifier>rw-synchronization-reaction-main</identifier>
+                    <container>
+                        <identifier>reactionMainSetting</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.synchronization.reaction.mainSettings</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/synchronization/reaction/name</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/synchronization/reaction/description</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/synchronization/reaction/situation</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType/synchronization/reaction</path>
+                    </container>
+                    <panelType>rw-synchronization-reaction-main</panelType>
+                </panel>
+                <panel>
+                    <identifier>rw-synchronization-reaction-optional</identifier>
+                    <container>
+                        <identifier>reactionOptionalSetting</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.synchronization.reaction.optionalSettings</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/synchronization/reaction/condition</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/synchronization/reaction/channel</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/synchronization/reaction/order</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType/synchronization/reaction</path>
+                    </container>
+                    <panelType>rw-synchronization-reaction-optional</panelType>
+                </panel>
+                <panel>
+                    <identifier>rw-attribute</identifier>
+                    <container>
+                        <identifier>mainConfigurationAttribute</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.attributes.mainConfiguration</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/ref</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/displayName</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/help</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/description</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/tolerant</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/exclusiveStrong</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/readReplaceMode</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/fetchStrategy</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/attribute/matchingRule</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType/attribute</path>
+                    </container>
+                    <panelType>rw-attribute</panelType>
+                </panel>
+                <panel>
+                    <identifier>rw-association</identifier>
+                    <container>
+                        <identifier>association</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.associations</label>
+                        </display>
+                        <item>
+                            <path>schemaHandling/objectType/association/ref</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/displayName</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/description</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/auxiliaryObjectClass</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/kind</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/intent</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/direction</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/associationAttribute</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/shortcutAssociationAttribute</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/valueAttribute</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/shortcutValueAttribute</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>schemaHandling/objectType/association/explicitReferentialIntegrity</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>schemaHandling/objectType/association</path>
+                    </container>
+                    <panelType>rw-association</panelType>
+                </panel>
+            </resourceDetailsPage>
+            <resourceDetailsPage>
+                <panel>
+                    <identifier>rw-connectorConfiguration-partial</identifier>
+                    <container>
+                        <identifier>required</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.configuration</label>
+                        </display>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/jdbcUrlTemplate</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/jdbcDriver</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/password</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/user</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/port</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/host</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/database</path>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>connectorConfiguration/configurationProperties</path>
+                    </container>
+                    <panelType>rw-connectorConfiguration-partial</panelType>
+                </panel>
+                <connectorRef relation="org:default" type="c:ConnectorType">
+                    <filter>
+                        <q:text>connectorType = 'org.identityconnectors.databasetable.DatabaseTableConnector' and
+                            available = true
+                        </q:text>
+                    </filter>
+                    <resolutionTime>run</resolutionTime>
+                </connectorRef>
+            </resourceDetailsPage>
+            <resourceDetailsPage>
+                <panel>
+                    <identifier>rw-connectorConfiguration-partial</identifier>
+                    <container>
+                        <identifier>required</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.configuration</label>
+                        </display>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/host</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/port</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/connectionSecurity</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/bindDn</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/bindPassword</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>connectorConfiguration/configurationProperties</path>
+                    </container>
+                    <panelType>rw-connectorConfiguration-partial</panelType>
+                </panel>
+                <connectorRef relation="org:default" type="c:ConnectorType">
+                    <filter>
+                        <q:text>connectorType = 'com.evolveum.polygon.connector.ldap.LdapConnector' and available =
+                            true
+                        </q:text>
+                    </filter>
+                    <resolutionTime>run</resolutionTime>
+                </connectorRef>
+            </resourceDetailsPage>
+            <resourceDetailsPage>
+                <panel>
+                    <identifier>rw-connectorConfiguration-partial</identifier>
+                    <container>
+                        <identifier>required</identifier>
+                        <display>
+                            <label>PageResource.wizard.step.configuration</label>
+                        </display>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/host</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/port</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/connectionSecurity</path>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/bindDn</path>
+                            <visibility>visible</visibility>
+                        </item>
+                        <item>
+                            <path>connectorConfiguration/configurationProperties/bindPassword</path>
+                            <visibility>visible</visibility>
+                        </item>
+                    </container>
+                    <container>
+                        <visibility>hidden</visibility>
+                        <path>connectorConfiguration/configurationProperties</path>
+                    </container>
+                    <panelType>rw-connectorConfiguration-partial</panelType>
+                </panel>
+                <connectorRef relation="org:default" type="c:ConnectorType">
+                    <filter>
+                        <q:text>connectorType = 'com.evolveum.polygon.connector.ldap.ad.AdLdapConnector' and available =
+                            true
+                        </q:text>
+                    </filter>
+                    <resolutionTime>run</resolutionTime>
+                </connectorRef>
+            </resourceDetailsPage>
+        </c:objectDetails>
+        <objectCollectionViews>
+            <objectCollectionView>
+                <identifier>async-update-tasks-view</identifier>
+                <visibility>visible</visibility>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>allUsers</identifier>
+                <includeDefaultColumns>false</includeDefaultColumns>
+                <type>UserType</type>
+                <displayOrder>1000</displayOrder>
+                <display>
+                    <label>PageAdmin.menu.top.users.list</label>
+                    <singularLabel>ObjectType.user</singularLabel>
+                    <icon>
+                        <cssClass>fa fa-user</cssClass>
+                    </icon>
+                </display>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <!--<column>
+                    <name>address</name>
+                    <path>locality</path>
+                    <display>
+                        <label>Adresa</label>
+                    </display>
+                    <previousColumn>emailAddress</previousColumn>
+                </column>-->
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+            </objectCollectionView>
+            <!-- Users PRAC DISABLED default hidden-->
+            <objectCollectionView>
+                <identifier>pracUsersDisabled</identifier>
+                <type>UserType</type>
+                <visibility>hidden</visibility>
+            </objectCollectionView>
+
+            <!-- Users PRAC ENABLED modifiable -->
+            <objectCollectionView>
+                <identifier>pracUsers-Enabled</identifier>
+                <visibility>visible</visibility>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+
+                <display>
+                    <label>Pracovník</label>
+                    <singularLabel>Pracovník</singularLabel>
+                    <pluralLabel>
+                        <t:orig>Pracovníci (aktivní)</t:orig>
+                    </pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-user</cssClass>
+                        <color>SeaGreen</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="66600002-6792-4c29-82fe-5f6d168a61e7"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+                <displayOrder>2000</displayOrder>
+            </objectCollectionView>
+
+            <!-- Users PRAC DISABLED modifiable -->
+            <objectCollectionView>
+                <identifier>pracUsers-Disabled</identifier>
+                <visibility>visible</visibility>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+
+                <display>
+                    <label>Pracovník</label>
+                    <singularLabel>Pracovník</singularLabel>
+                    <pluralLabel>
+                        <t:orig>Pracovníci (neaktivní)</t:orig>
+                    </pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-user</cssClass>
+                        <color>SeaGreen</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="e1cfe2bd-2d92-4803-b445-3370819ebcec"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+                <displayOrder>2050</displayOrder>
+            </objectCollectionView>
+
+            <!-- Users EXT ENABLED modifiable -->
+            <objectCollectionView>
+                <identifier>extUsers-enabled</identifier>
+                <type>UserType</type>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>telephoneNumber</name>
+                    <path>telephoneNumber</path>
+                    <display>
+                        <label>Mobilní telefon</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>telephoneNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>organization</name>
+                    <path>organization</path>
+                    <display>
+                        <label>Firma</label>
+                    </display>
+                    <previousColumn>emailAddress</previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>organization</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+                <column>
+                    <name>garant</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+import static com.evolveum.midpoint.schema.GetOperationOptions.createAllowNotFoundCollection
+
+def garantRef = ObjectTypeUtil.getExtensionReferenceValues(object, new QName('http://ami.cz/xml/ns/userExtension', 'garantRef'))
+ArrayList<String> garantFullNames = new ArrayList<>()
+if (garantRef) {
+    for (def ref in garantRef) {
+        def garant = midpoint.repositoryService.getObject(UserType.class, ref?.getOid(), createAllowNotFoundCollection(), midpoint.getCurrentResult()).asObjectable()
+        if (garant) {
+            garantFullNames.add(garant.getFullName()?.getOrig())
+        }
+    }
+}
+
+return garantFullNames
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Garant externisty</label>
+                    </display>
+                    <previousColumn>validTo</previousColumn>
+                </column>
+                <column>
+                    <name>poznamka</name>
+                    <path>description</path>
+                    <display>
+                        <label>Poznámka</label>
+                    </display>
+                    <previousColumn>garant</previousColumn>
+                </column>
+                <action>
+                    <name>Reset AD password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <action>
+                    <visibility>automatic</visibility>
+                    <identifier>extend-validity-ext</identifier>
+                    <name>Prodloužení platnosti externisty o 1 rok</name>
+                    <display>
+                        <label>Prodloužení platnosti o rok</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="7bfd1fc6-a57b-417b-ad50-735121fbdf1b"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <display>
+                    <label>Externista</label>
+                    <singularLabel>Externista</singularLabel>
+                    <pluralLabel>Externisté</pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-id-card</cssClass>
+                        <color>Peru</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969"
+                                   relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+                <displayOrder>2100</displayOrder>
+            </objectCollectionView>
+
+            <!-- Users EXT DISABLED modifiable -->
+            <objectCollectionView>
+                <identifier>extUsers-Disabled</identifier>
+                <applicableForOperation>modify</applicableForOperation>
+                <visibility>visible</visibility>
+                <type>UserType</type>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>telephoneNumber</name>
+                    <path>telephoneNumber</path>
+                    <display>
+                        <label>Mobilní telefon</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>telephoneNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>organization</name>
+                    <path>organization</path>
+                    <display>
+                        <label>Firma</label>
+                    </display>
+                    <previousColumn>emailAddress</previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>organization</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+                <column>
+                    <name>garant</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+import static com.evolveum.midpoint.schema.GetOperationOptions.createAllowNotFoundCollection
+
+
+def garantRef = ObjectTypeUtil.getExtensionReferenceValues(object, new QName('http://ami.cz/xml/ns/userExtension', 'garantRef'))
+ArrayList<String> garantFullNames = new ArrayList<>()
+if (garantRef) {
+    for (def ref in garantRef) {
+        def garant = midpoint.repositoryService.getObject(UserType.class, ref?.getOid(), createAllowNotFoundCollection(), midpoint.getCurrentResult()).asObjectable()
+        if (garant) {
+            garantFullNames.add(garant.getFullName()?.getOrig())
+        }
+    }
+}
+
+return garantFullNames
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Garant externisty</label>
+                    </display>
+                    <previousColumn>validTo</previousColumn>
+                </column>
+                <column>
+                    <name>poznamka</name>
+                    <path>description</path>
+                    <display>
+                        <label>Poznámka</label>
+                    </display>
+                    <previousColumn>garant</previousColumn>
+                </column>
+                <action>
+                    <name>Reset AD password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <action>
+                    <visibility>automatic</visibility>
+                    <identifier>extend-validity-ext</identifier>
+                    <name>Prodloužení platnosti externisty o 1 rok</name>
+                    <display>
+                        <label>Prodloužení platnosti o rok</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="7bfd1fc6-a57b-417b-ad50-735121fbdf1b"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <display>
+                    <label>Externista</label>
+                    <singularLabel>Externista</singularLabel>
+                    <pluralLabel>Externisté (neaktivní)</pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-id-card</cssClass>
+                        <color>Peru</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="61182333-dc41-48c4-ab23-652773383a76"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+                <displayOrder>2200</displayOrder>
+            </objectCollectionView>
+
+            <!-- Subordinates MERGED -->
+            <objectCollectionView>
+                <identifier>usersSubordinatesMerged</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Podřízené účty</label>
+                    <pluralLabel>Podřízené účty</pluralLabel>
+                    <tooltip>Podřízené účty</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="4e9182f8-11c8-44b2-87e1-2d52fae3b2ed"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- Subordinates OU -->
+            <objectCollectionView>
+                <identifier>usersSubordinatesOU</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Podřízené účty o.j.</label>
+                    <pluralLabel>Podřízené účty o.j.</pluralLabel>
+                    <tooltip>Podřízené účty o.j.</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="800effed-0e5a-4972-8225-2d1eabcf3fb3"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- Subordinates WP -->
+            <objectCollectionView>
+                <identifier>usersSubordinatesWP</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Podřízené účty p.m.</label>
+                    <pluralLabel>Podřízené účty p.m.</pluralLabel>
+                    <tooltip>Podřízené účty p.m.</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="107ddad5-37f8-48fd-b7eb-f739590e3bf4"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- PPV role EKLIS -->
+            <objectCollectionView>
+                <identifier>ppv-roles-collection</identifier>
+                <type>RoleType</type>
+                <includeDefaultColumns>false</includeDefaultColumns>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Název</label>
+                    </display>
+                </column>
+                <column>
+                    <name>displayName</name>
+                    <path>displayName</path>
+                    <display>
+                        <label>Název poměru</label>
+                    </display>
+                    <previousColumn>name</previousColumn>
+                </column>
+                <column>
+                    <name>identifier</name>
+                    <path>identifier</path>
+                    <display>
+                        <label>Identifikátor</label>
+                    </display>
+                    <previousColumn>displayName</previousColumn>
+                </column>
+                <column>
+                    <name>personIdentifier</name>
+                    <path>extension/personIdentifier</path>
+                    <display>
+                        <label>Osobní číslo uživatele</label>
+                    </display>
+                    <previousColumn>identifier</previousColumn>
+                </column>
+                <column>
+                    <name>employment</name>
+                    <path>extension/employment</path>
+                    <display>
+                        <label>Číšlo funkce</label>
+                    </display>
+                    <previousColumn>personIdentifier</previousColumn>
+                </column>
+                <column>
+                    <name>isPrimary</name>
+                    <path>extension/isPrimaryEmployment</path>
+                    <display>
+                        <label>Je hlavní poměr?</label>
+                    </display>
+                    <previousColumn>employment</previousColumn>
+                </column>
+                <column>
+                    <name>isManager</name>
+                    <path>extension/isManager</path>
+                    <display>
+                        <label>Je vedoucí?</label>
+                    </display>
+                    <previousColumn>isPrimary</previousColumn>
+                </column>
+                <column>
+                    <name>superior</name>
+                    <path>extension/superior</path>
+                    <display>
+                        <label>Přímý nadřízený - ID</label>
+                    </display>
+                    <previousColumn>isManager</previousColumn>
+                </column>
+                <column>
+                    <name>orgUnitId</name>
+                    <path>extension/orgUnitId</path>
+                    <display>
+                        <label>Organizační jednotka - ID</label>
+                    </display>
+                    <previousColumn>superior</previousColumn>
+                </column>
+                <column>
+                    <name>workPlaceId</name>
+                    <path>extension/workPlaceId</path>
+                    <display>
+                        <label>Pracovní místo - ID</label>
+                    </display>
+                    <previousColumn>orgUnitId</previousColumn>
+                </column>
+                <display>
+                    <label>Pracovní poměr</label>
+                    <pluralLabel>Pracovní poměry</pluralLabel>
+                    <tooltip>Pracovní poměr</tooltip>
+                    <icon>
+                        <cssClass>fa fa-address-card</cssClass>
+                        <color>RoyalBlue</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="b1934c8b-8408-4a1d-824a-b8d237a3b8b5"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+            </objectCollectionView>
+
+            <!-- Login role -->
+            <objectCollectionView>
+                <identifier>loginRoles</identifier>
+                <type>RoleType</type>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Účet v aplikaci</label>
+                    <pluralLabel>Účty v aplikacích</pluralLabel>
+                    <tooltip>Účet v aplikaci</tooltip>
+                    <icon>
+                        <cssClass>fa fa-plug</cssClass>
+                        <color>SeaGreen</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="f47b1cf8-e034-4363-b38f-589ec87893a1"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- IdM role -->
+            <objectCollectionView>
+                <identifier>idmRoles</identifier>
+                <type>RoleType</type>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>IdM role</label>
+                    <pluralLabel>IdM role</pluralLabel>
+                    <tooltip>IdM role</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="79817067-94f8-4b93-9bc1-5949984608cf"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- App role -->
+            <objectCollectionView>
+                <identifier>appRoles</identifier>
+                <type>RoleType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Aplikační role</label>
+                    <pluralLabel>Aplikační role</pluralLabel>
+                    <tooltip>Aplikační role</tooltip>
+                    <icon>
+                        <cssClass>fa fa-sitemap</cssClass>
+                        <color>CornflowerBlue</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="9cb050bb-ec5c-466d-86c7-4abaaecac620"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- Meta role -->
+            <objectCollectionView>
+                <identifier>metaRoles</identifier>
+                <type>RoleType</type>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Meta role</label>
+                    <pluralLabel>Meta role</pluralLabel>
+                    <tooltip>Meta role</tooltip>
+                    <icon>
+                        <cssClass>fa fa-cubes</cssClass>
+                        <color>LightSalmon</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="95a651c7-6880-4a25-93ae-e7ab8e2dfc2c"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- Auth role -->
+            <objectCollectionView>
+                <identifier>authRoles</identifier>
+                <type>RoleType</type>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Autorizační role</label>
+                    <pluralLabel>Autorizační role</pluralLabel>
+                    <tooltip>Autorizační role</tooltip>
+                    <icon>
+                        <cssClass>fa fa-puzzle-piece</cssClass>
+                        <color>Crimson</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="eaf4e338-02b4-481e-aedb-a4f1014063df"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- default role collection -->
+            <objectCollectionView>
+                <identifier>allRoles</identifier>
+                <visibility>visible</visibility>
+                <type>RoleType</type>
+            </objectCollectionView>
+
+            <!-- default reports collection -->
+            <objectCollectionView>
+                <identifier>allReports</identifier>
+                <visibility>visible</visibility>
+                <type>ReportType</type>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>manual-case-view</identifier>
+                <display>
+                    <label>Manual cases</label>
+                    <singularLabel>Manual case</singularLabel>
+                    <pluralLabel>
+                        <t:orig>All manual cases</t:orig>
+                        <t:norm>all manual cases</t:norm>
+                        <t:translation>
+                            <t:key>AllManualCases.title</t:key>
+                        </t:translation>
+                    </pluralLabel>
+                    <tooltip>Manual provisioning cases</tooltip>
+                </display>
+                <displayOrder>1010</displayOrder>
+                <type>CaseType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000340" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>operation-request-case-view</identifier>
+                <display>
+                    <label>Requests</label>
+                    <singularLabel>Request</singularLabel>
+                    <pluralLabel>
+                        <t:orig>All requests</t:orig>
+                        <t:norm>all requests</t:norm>
+                        <t:translation>
+                            <t:key>AllRequests.title</t:key>
+                        </t:translation>
+                    </pluralLabel>
+                    <tooltip>Operation requests</tooltip>
+                </display>
+                <displayOrder>1020</displayOrder>
+                <type>CaseType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000341" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>correlation-case-view</identifier>
+                <display>
+                    <label>Correlations</label>
+                    <singularLabel>Correlation</singularLabel>
+                    <pluralLabel>
+                        <t:orig>All correlations</t:orig>
+                        <t:norm>all correlations</t:norm>
+                        <t:translation>
+                            <t:key>AllCorrelations.title</t:key>
+                        </t:translation>
+                    </pluralLabel>
+                    <tooltip>Correlation cases</tooltip>
+                </display>
+                <displayOrder>1040</displayOrder>
+                <type>CaseType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000345" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>approval-case-view</identifier>
+                <display>
+                    <label>Approvals</label>
+                    <singularLabel>Approval</singularLabel>
+                    <pluralLabel>
+                        <t:orig>All approvals</t:orig>
+                        <t:norm>all approvals</t:norm>
+                        <t:translation>
+                            <t:key>AllApprovals.title</t:key>
+                        </t:translation>
+                    </pluralLabel>
+                    <tooltip>Approval cases</tooltip>
+                </display>
+                <displayOrder>1030</displayOrder>
+                <type>CaseType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000342" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>import-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000503" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>reconciliation-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000501" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>recomputation-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000502" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>live-sync-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000504" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>async-update-tasks-view</identifier>
+                <visibility>visible</visibility>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000505" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>cleanup-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000506" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>non-iterative-bulk-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000508" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>iterative-bulk-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000509" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>report-import-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000510" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>export-report-distributed-tasks-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000512" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>shadow-integrity-check-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000513" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>shadows-refresh-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000514" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>objects-delete-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000515" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>shadows-delete-long-time-not-updated-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000516" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>execute-change-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000517" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>execute-deltas-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000518" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>reindex-repository-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000519" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>object-integrity-check-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000522" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>validity-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000530" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>trigger-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000531" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>propagation-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000532" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>multi-propagation-task-view</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000533" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>certification-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000520" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>approval-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000521" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>utility-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000528" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>system-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000529" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>dashboard-reports-view</identifier>
+                <type>ReportType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000170" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>collection-reports-view</identifier>
+                <type>ReportType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000171" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>application-role</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <type>RoleType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000328" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>business-role</identifier>
+                <applicableForOperation>add</applicableForOperation>
+                <type>RoleType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000321" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>event-mark</identifier>
+                <type>c:MarkType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000700" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>object-mark</identifier>
+                <type>c:MarkType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000701" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+            <objectCollectionView>
+                <identifier>resource-templates</identifier>
+                <display>
+                    <label>
+                        <t:orig>Resource templates</t:orig>
+                        <t:norm>resource templates</t:norm>
+                        <t:translation>
+                            <t:key>ResourceType.templates.title</t:key>
+                        </t:translation>
+                    </label>
+                    <singularLabel>Resource template</singularLabel>
+                    <pluralLabel>
+                        <t:orig>All resource templates</t:orig>
+                        <t:norm>all resource templates</t:norm>
+                        <t:translation>
+                            <t:key>ResourceType.template.all.title</t:key>
+                        </t:translation>
+                    </pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-file-alt</cssClass>
+                    </icon>
+                </display>
+                <type>ResourceType</type>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0001-000000000340" relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+            </objectCollectionView>
+        </objectCollectionViews>
+    </adminGuiConfiguration>
+
+    <authorization>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-3#all</action>
+    </authorization>
+</role>

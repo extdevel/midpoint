@@ -1,0 +1,74 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="c50f15fa-097d-4396-8687-b4f7f27c2216">
+    <name>Role skupiny eDirectory: Šablona přiřazení</name>
+    <description>Šablona pro správu přiřazení rolí z eDirectory skupin</description>
+    <documentation>Šablona definuje pravidla a mapování pro přiřazení aplikačních rolí a meta-rolí na základě eDirectory skupin.
+Obsahuje tři mapování: archetyp aplikační role, katalog rolí a archetyp meta-role.</documentation>
+
+    <!-- Mapování archetypu aplikační role -->
+    <mapping>
+        <name>Mapování archetypu aplikační role</name>
+        <description>Automatické přiřazení archetypu pro aplikační roli</description>
+        <documentation>Mapování, které automaticky přiřadí archetyp aplikační role všem aplikačním rolím z eDirectory.
+Tento archetyp slouží k identifikaci a rozlišení aplikačních rolí od ostatních typů objektů.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <expression>
+            <documentation>Přiřadí pevný archetyp aplikační role (oid: 98000002-fc6e-41da-aaa5-ae4cc04e18a0)</documentation>
+            <value>
+                <targetRef oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0"
+                           type="c:ArchetypeType" />
+            </value>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+    </mapping>
+
+    <!-- Mapování do katalogu rolí -->
+    <mapping>
+        <name>Mapování do katalogu aplikačních rolí</name>
+        <description>Přiřazení role do katalogu aplikačních rolí v eDirectory</description>
+        <documentation>Mapování přiřazuje aplikační roli do správné pozice v katalogu rolí.
+Mapuje strukturu eDirectory skupin na katalog aplikačních rolí / eDirectory.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <expression>
+            <documentation>Hledá a přiřazuje organizační jednotku katalogu rolí (Katalog rolí / Aplikační Role / eDirectory)</documentation>
+            <value>
+                <targetRef  oid="ac534c90-a4b6-43bc-87cf-798f2b5e5621"
+                            type="c:OrgType"
+                            relation="org:default"/>
+            </value>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+    </mapping>
+
+    <!-- Mapování archetypu meta-role -->
+    <mapping>
+        <name>Mapování archetypu meta-role</name>
+        <description>Automatické přiřazení archetypu pro meta-roli</description>
+        <documentation>Mapování, které automaticky přiřadí archetyp meta-role a propojení s nadřazenou meta-rolí.
+Meta-role slouží jako kontejner pro správu skupin aplikačních rolí.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <expression>
+            <documentation>Přiřadí meta-roli svou nadřazenou meta-roli (oid: b6489da4-6b54-4ba6-bcc5-234cc2bad884)</documentation>
+            <value>
+                <targetRef  oid="b6489da4-6b54-4ba6-bcc5-234cc2bad884"
+                            type="c:RoleType"
+                            relation="org:default"/>
+            </value>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+    </mapping>
+</objectTemplate>

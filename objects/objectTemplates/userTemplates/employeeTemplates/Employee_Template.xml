@@ -1,0 +1,546 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="80000097-66f0-4766-ac6a-9a90602eef00">
+    <name>Pracovník: Šablona</name>
+    <description>Šablona pro zaměstnance – základní transformace dat</description>
+    <documentation>Základní šablona pro správu a transformaci zaměstnanců v systému.
+Obsahuje automatická mapování pro generování přihlašovacího jména, e-mailové adresy, plného jména, domovské složky a dalších atributů.
+Spravuje také přiřazení PPV, organizačních jednotek a pracovních míst na základě extension atributů zaměstnance.</documentation>
+
+    <mapping>
+        <name>Mapování přihlašovacího jména</name>
+        <description>Automatické generování přihlašovacího jména zaměstnance</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/extension/id</path>
+        </source>
+        <expression>
+            <documentation>Script upravující generování celého jména uživatele. Ve tvaru "nps + p18"</documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[if (!id) return null
+
+return ("nps" + id?.toString())
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/name</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Mapování e-mailové adresy</name>
+        <description>Automatické generování jedinečné e-mailové adresy zaměstnance</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/givenName</path>
+        </source>
+        <source>
+            <path>$focus/familyName</path>
+        </source>
+        <expression>
+            <documentation>Script vygeneruje jedinečnou emailovou adresu uživatele. Ve tvaru " Křestní jméno + . + Příjmení + iterationToken + @npsumava.cz" bez mezer a diakritiky</documentation>
+            <script>
+                <code>
+<![CDATA[if (focus == null) return null
+
+def gn = givenName?.norm?.toLowerCase()
+def fn = familyName?.norm?.toLowerCase()
+
+if (gn.isEmpty() || fn.isEmpty()) return null
+
+emailAddress = gn + "." + fn + "@" + '$(mail.domain)'
+def iteration = 1
+
+while (midpoint.getObjectsInConflictOnPropertyValue(focus, 'emailAddress', emailAddress, false)) {
+    iteration++
+    emailAddress = gn + "." + fn + iteration + "@" + '$(mail.domain)'
+}
+return emailAddress
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/emailAddress</path>
+        </target>
+        <condition>
+            <script>
+                <code>
+<![CDATA[givenName != null && familyName != null
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+
+    <mapping>
+        <name>Mapování plného jména</name>
+        <description>Automatické generování plného jména zaměstnance z křestního jména a příjmení</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/givenName</path>
+        </source>
+        <source>
+            <path>$focus/familyName</path>
+        </source>
+        <expression>
+            <documentation>Script upravující generování celého jména uživatele. Ve tvaru "KřestníJméno + Příjmení" se správným počtem mezer</documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[return [givenName?.orig, familyName?.orig]?.grep {
+    it != null
+}?.join(' ')?.replaceAll(', ', ' ')?.replaceAll(',', ' ')?.trim()
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/fullName</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Nastavení vypršení účtu dle PPV</name>
+        <description>Nastavení vypršení účtu zaměstnance na základě vypršení jeho posledního PPV</description>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvs</path>
+        </source>
+        <expression>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import javax.xml.namespace.QName
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+def NS_USER_EXT = 'http://ami.cz/xml/ns/userExtension'
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+
+// V absolute mode je zdrojova promenna ppvs vazana na jednu delta hodnotu, nikoli
+// na vsechny aktualni hodnoty. Pro uplny seznam cteme primo z user objektu.
+def allPpvs = basic.getExtensionPropertyValues(user, new QName(NS_USER_EXT, 'ppvs')) ?: []
+
+def validToValues = []
+
+for (def ppvVal in allPpvs) {
+    if (!ppvVal) continue
+    def parts = ppvVal.toString().trim().split(':', 2)
+    if (parts.size() != 2 || !parts[0] || !parts[1]) continue
+
+    ObjectQuery ppvQuery = midpoint.getPrismContext().queryFor(RoleType.class)
+            .item(RoleType.F_EXTENSION, new QName(NS_ROLE_EXT, 'personIdentifier')).eq(parts[0])
+            .and()
+            .item(RoleType.F_IDENTIFIER).eq(parts[1])
+            .build()
+
+    RoleType ppvRole = midpoint.repositoryService
+            .searchObjects(RoleType.class, ppvQuery, createNoFetchCollection(), midpoint.getCurrentResult())
+            ?.find()?.asObjectable()
+
+    if (!ppvRole) continue
+
+    boolean isPrimary = Boolean.parseBoolean(
+            basic.getExtensionPropertyValue(ppvRole, 'isPrimaryEmployment')?.toString())
+
+    def validTo = ppvRole.activation?.validTo
+
+    // Primární PPV bez validTo = neomezený pracovní poměr, účet nevyprší
+    if (isPrimary && validTo == null) {
+        return null
+    }
+
+    if (validTo != null) {
+        validToValues << validTo
+    }
+}
+
+return validToValues?.max { it.toGregorianCalendar().time }
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <set>
+                <predefined>all</predefined>
+            </set>
+            <path>activation/validTo</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Přiřazení hlavního PPV</name>
+        <description>Přiřazení reference na hlavní PPV do rozšíření ze seznamu PPV</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvs</path>
+        </source>
+        <expression>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.constants.SchemaConstants
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+def NS_EXT = 'http://ami.cz/xml/ns/roleExtension'
+
+for (String ppvStr in ppvs) {
+    def parts = ppvStr?.split(":", 2)
+    if (!parts || parts.size() != 2 || !parts[0] || !parts[1]) continue
+
+    ObjectQuery primaryEmploymentQuery = midpoint.getPrismContext().queryFor(RoleType.class)
+            .item(RoleType.F_EXTENSION, new QName(NS_EXT, "personIdentifier")).eq(parts[0])
+            .and()
+            .item(RoleType.F_IDENTIFIER).eq(parts[1])
+            .and()
+            .item(RoleType.F_EXTENSION, new QName(NS_EXT, "isPrimaryEmployment")).eq(true)
+            .build()
+
+    RoleType result = midpoint.repositoryService.searchObjects(RoleType.class, primaryEmploymentQuery, createNoFetchCollection(), midpoint.getCurrentResult())?.find()?.asObjectable()
+
+    if (result != null) {
+        ObjectReferenceType ref = new ObjectReferenceType()
+        ref.setOid(result.getOid())
+        ref.setRelation(SchemaConstants.ORG_DEFAULT)
+        ref.setType(RoleType.COMPLEX_TYPE)
+        return ref
+    }
+}
+
+return null
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <set>
+                <predefined>all</predefined>
+            </set>
+            <path>extension/ppvMainRef</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Přiřazení osobního čísla z PPV</name>
+        <description>Přiřazení osobního čísla (OSCIS) z hlavního PPV</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvMainRef</path>
+        </source>
+        <target>
+            <path>personalNumber</path>
+        </target>
+        <expression>
+            <privileges>
+                <runPrivileged>true</runPrivileged>
+            </privileges>
+            <script>
+                <code>
+<![CDATA[if (!ppvMainRef) return null
+
+def ppvObj = midpoint.resolveReference(ppvMainRef)
+
+if (!ppvObj) return null
+
+String oscis = basic.getExtensionPropertyValue(ppvObj, 'employmentCode')
+
+if (!oscis) return null
+
+return oscis
+]]>
+                </code>
+            </script>
+        </expression>
+    </mapping>
+
+    <mapping>
+        <name>Přiřazení hlavní organizační jednotky</name>
+        <description>Přiřazení reference na hlavní organizační jednotku z hlavního PPV</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvMainRef</path>
+        </source>
+        <expression>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.constants.SchemaConstants
+import com.evolveum.midpoint.schema.util.MiscSchemaUtil
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+
+if (!ppvMainRef) return null
+
+def ppvObj = midpoint.resolveReference(ppvMainRef)
+
+if (ppvObj) {
+    String orgUnitId = basic.getExtensionPropertyValue(ppvObj, 'orgUnitId')
+    if (orgUnitId) {
+        ObjectQuery orgUnitQuery = midpoint.getPrismContext().queryFor(OrgType.class)
+            .item(OrgType.F_IDENTIFIER).eq(orgUnitId)
+            .build()
+
+        def result = MiscSchemaUtil.toObjectableList(midpoint.repositoryService.searchObjects(OrgType.class, orgUnitQuery, createNoFetchCollection(), midpoint.getCurrentResult()))
+
+        if (result != null && !result.isEmpty()) {
+            OrgType resOrgUnit = result.getFirst()
+            ObjectReferenceType ppvMainOrgUnitRef = new ObjectReferenceType()
+            ppvMainOrgUnitRef.setOid(resOrgUnit.getOid())
+            ppvMainOrgUnitRef.setRelation(SchemaConstants.ORG_DEFAULT)
+            ppvMainOrgUnitRef.setType(OrgType.COMPLEX_TYPE)
+
+            return ppvMainOrgUnitRef
+        }
+    }
+}
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <set>
+                <predefined>all</predefined>
+            </set>
+            <path>extension/ppvMainOrgUnitRef</path>
+        </target>
+        <condition>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+return (user?.getActivation()?.getEffectiveStatus() != ActivationStatusType.DISABLED)
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+
+    <mapping>
+        <name>Přiřazení hlavního pracoviště</name>
+        <description>Přiřazení reference na hlavní pracoviště z hlavního PPV</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvMainRef</path>
+        </source>
+        <expression>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.constants.SchemaConstants
+import com.evolveum.midpoint.schema.util.MiscSchemaUtil
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+
+if (!ppvMainRef) return null
+
+def ppvObj = midpoint.resolveReference(ppvMainRef)
+
+if (ppvObj) {
+    String workPlaceId = basic.getExtensionPropertyValue(ppvObj, 'workPlaceId')
+    if (workPlaceId) {
+        ObjectQuery workPlaceQuery = midpoint.getPrismContext().queryFor(OrgType.class)
+            .item(OrgType.F_IDENTIFIER).eq(workPlaceId)
+            .build()
+
+        def result = MiscSchemaUtil.toObjectableList(midpoint.repositoryService.searchObjects(OrgType.class, workPlaceQuery, createNoFetchCollection(), midpoint.getCurrentResult()))
+
+        if (result != null && !result.isEmpty()) {
+            OrgType resWorkPlace = result.getFirst()
+            ObjectReferenceType ppvMainWpRef = new ObjectReferenceType()
+            ppvMainWpRef.setOid(resWorkPlace.getOid())
+            ppvMainWpRef.setRelation(SchemaConstants.ORG_DEFAULT)
+            ppvMainWpRef.setType(OrgType.COMPLEX_TYPE)
+
+            return ppvMainWpRef
+        }
+    }
+}
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <set>
+                <predefined>all</predefined>
+            </set>
+            <path>extension/ppvMainWorkPlaceRef</path>
+        </target>
+        <condition>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+return (user?.getActivation()?.getEffectiveStatus() != ActivationStatusType.DISABLED)
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+
+    <mapping>
+        <name>Mapování domovské složky</name>
+        <description>Automatické generování cesty domovské složky zaměstnance</description>
+        <authoritative>true</authoritative>
+        <evaluationPhase>beforeAssignments</evaluationPhase>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/givenName</path>
+        </source>
+        <source>
+            <path>$focus/familyName</path>
+        </source>
+        <expression>
+            <documentation>Script upravující generování domovské složky uživatele.
+                Ve tvaru "/mnt/home/" + "příjmení + první písmeno křestního jména" bez mezer a diakritiky
+            </documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[import com.evolveum.midpoint.prism.polystring.PolyString
+
+def fn = familyName?.norm?.toLowerCase()
+def gn = givenName?.norm?.toLowerCase()
+
+if (!gn || !fn) return null
+
+def iteration = 0
+def dirName = "/mnt/home/" + fn + gn[0]
+
+if (focus) {
+    while (midpoint.getObjectsInConflictOnPropertyValue(focus, 'extension/homeDirectory', dirName, false)) {
+        iteration++
+        dirName = "/mnt/home/" + fn + gn[0] + iteration
+    }
+}
+return dirName
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/extension/homeDirectory</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Nastavení podtypu pro eDirectory</name>
+        <description>Nastavení podtypu zaměstnance pro klasifikaci v eDirectory na základě typu PPV</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvMainRef</path>
+        </source>
+        <expression>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import javax.xml.namespace.QName
+
+
+if (!ppvMainRef) return null
+
+RoleType ppvMainRole = midpoint.resolveReference(ppvMainRef)
+if (!ppvMainRole) return null
+
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+String ppvType = basic.getExtensionPropertyValue(ppvMainRole, new QName(NS_ROLE_EXT, 'ppvType'))
+if (!ppvType) return null
+
+switch (ppvType) {
+    case "0" : return "HPP"
+    case "2" : return "DAL"
+    case "4" : return "DPČ"
+    case "5" : return "DPP"
+    case "14": return "HON"
+    default  : return null
+}
+
+return null
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>extension/podTyp</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Mapování e-mailových aliasů</name>
+        <description>Mapování a indexování e-mailových aliasů zaměstnance</description>
+        <source>
+            <path>extension/emailAliases</path>
+        </source>
+        <strength>strong</strength>
+        <expression>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[def pattern = ~/^(\d+)#(.*)$/
+
+def occupied = emailAliases.collect { s->
+    def m = (s =~ pattern)
+    m.matches() ? (m[0][1] as Integer) : null
+}.findAll { it != null } as Set<Integer>
+
+def hi = occupied ? occupied.max() : -1
+def free = occupied ?  (0..hi).findAll { !(it in occupied)} : []
+
+def freeIndex = 0
+def afterHighest = hi + 1
+
+def returnAliases = emailAliases.collect { s ->
+    def m = (s =~ pattern)
+    if (m.matches()) {
+        return s
+    }
+
+    def assignedNumber
+    if (freeIndex < free.size()) {
+        assignedNumber = free[freeIndex++]
+    } else {
+        assignedNumber = afterHighest++
+    }
+
+    return "${assignedNumber}#${s}"
+}
+
+return returnAliases
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>extension/emailAliases</path>
+            <set>
+                <predefined>all</predefined>
+            </set>
+        </target>
+    </mapping>
+</objectTemplate>

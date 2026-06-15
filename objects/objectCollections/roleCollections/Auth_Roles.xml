@@ -1,0 +1,20 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="eaf4e338-02b4-481e-aedb-a4f1014063df">
+    <name>Role: Autorizační role</name>
+    <description>Kolekce autorizačních rolí</description>
+    <documentation>Kolekce všech autorizačních rolí (Auth Role). Obsahuje všechny role mající archetyp "MŽP Role Archetype: Auth Role".</documentation>
+    <type>RoleType</type>
+    <filter>
+        <q:ref>
+            <q:path>archetypeRef</q:path>
+            <q:value oid="98100001-48b6-42e5-bf1f-0285ba099c7c"/>
+        </q:ref>
+    </filter>
+</objectCollection>

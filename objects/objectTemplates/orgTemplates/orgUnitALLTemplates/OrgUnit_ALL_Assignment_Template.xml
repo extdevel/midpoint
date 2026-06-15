@@ -1,0 +1,15 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="537567c0-300e-4b44-9298-167471586d11">
+    <name>Organizační jednotka (všechny): Šablona přiřazení</name>
+    <description>Šablona pro správu přiřazení rolí a oprávnění organizačním jednotkám</description>
+    <documentation>Tato šablona definuje logiku a pravidla pro přiřazování rolí a oprávnění organizačním jednotkám.
+Obsahuje mapování a transformace pro správu přiřazení na základě atributů a vlastností organizační jednotky.</documentation>
+
+</objectTemplate>

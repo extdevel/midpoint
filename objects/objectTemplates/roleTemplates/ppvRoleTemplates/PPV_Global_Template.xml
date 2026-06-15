@@ -1,0 +1,16 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="0c004d9e-e498-4fb6-b511-efe502a37eae">
+    <name>PPV: Globální šablona</name>
+    <description>Globální šablona pro PPV role – kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje GUI a základní šablonu pro PPV role.</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="ee04d2c4-5514-45c1-9aa5-646231c413fb"/>
+    <includeRef oid="2ff6fc13-24d4-48c0-a583-bb3bad913b11"/>
+    <includeRef oid="55dd3630-bb2d-46ae-b29e-b02c3c1be89f"/>
+</objectTemplate>

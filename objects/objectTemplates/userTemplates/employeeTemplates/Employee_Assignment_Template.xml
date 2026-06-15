@@ -1,0 +1,248 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="63889ee9-3933-48d7-b599-f340f0b3f9c7">
+    <name>Pracovník: Šablona přiřazení</name>
+    <description>Šablona pro správu přiřazení rolí a pozic zaměstnancům</description>
+    <documentation>Šablona definuje pravidla pro automatické přiřazení rolí, PPV a organizačních jednotek zaměstnancům na základě jejich extension atributů.
+Obsahuje mapování pro archetyp zaměstnance a komplexní logiku pro automatické přiřazení PPV s deduplikací a prioritizací manažerských vztahů.</documentation>
+
+    <mapping>
+        <name>Mapování archetypu zaměstnance</name>
+        <description>Automatické přiřazení archetypu pro zaměstnance</description>
+        <documentation>Mapování, které automaticky přiřadí archetyp zaměstnance všem zaměstnancům.
+Tento archetyp slouží k identifikaci a rozlišení zaměstnanců od ostatních typů objektů.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <expression>
+            <value>
+                <targetRef oid="90000001-8115-44e9-b05b-8982c33a6e2b"
+                           type="c:ArchetypeType" />
+            </value>
+        </expression>
+        <target>
+            <c:path>assignment</c:path>
+        </target>
+    </mapping>
+
+    <!--
+        Consolidated auto-assignment mapping.
+
+        Manages:
+          - IdM Basic User Internal (vzdy)
+          - LR: Ucet v eDirectory - interni (jen kdyz aktivni)
+          - PPV role z extension/ppvs (jen kdyz aktivni)
+          - OrgUnit EKLIS a WorkPlace EKLIS odvozene z PPV roli (jen kdyz aktivni)
+            s deduplikaci: pokud dva PPV odkazuji na stejnou OU/WP, relace "manager" ma prednost
+
+        Tolerantni vuci vsem ostatnim assignmentum (rucne pridelene role, archetype apod.) —
+        jsou mimo rozsah (range condition vraci false) a tato sablona je neovlivnuje.
+
+        Zdroje (sources) jsou deklarovany pro spravne spousteni pri inkrementalni zmene.
+        Vyraz cte ppvs primo z focus, aby nedoslo k nejednoznacnosti pri absolute mode.
+    -->
+    <mapping>
+        <name>Automatické přiřazení PPV</name>
+        <description>Automatické přiřazení PPV a organizačních jednotek z extension atributů</description>
+        <documentation>Komplexní mapování, které spravuje celou sadu automatických přiřazení:
+- IdM Basic User Internal – vždy
+- LR: Účet v eDirectory (interní) – vždy
+- PPV role z extension/ppvs – jen když je zaměstnanec aktivní
+- OrgUnit EKLIS a WorkPlace EKLIS odvozené z PPV rolí – jen když je aktivní
+Mapování obsahuje deduplikaci: pokud dva PPV odkazují na stejnou OU/WP, relace "manager" má přednost.
+Je tolerantní vůči ostatním přiřazením (ručně přidělené role apod.).</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/ppvs</path>
+        </source>
+        <source>
+            <path>activation/effectiveStatus</path>
+        </source>
+        <expression>
+            <privileges>
+                <runPrivileged>true</runPrivileged>
+            </privileges>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.constants.SchemaConstants
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import javax.xml.namespace.QName
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+def NS_USER_EXT = 'http://ami.cz/xml/ns/userExtension'
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+
+boolean active = (focus?.getActivation()?.getEffectiveStatus() != ActivationStatusType.DISABLED)
+
+def assignments = [] as List<AssignmentType>
+
+def makeRoleAssignment = { String oid ->
+    def ref = new ObjectReferenceType()
+    ref.oid = oid
+    ref.type = RoleType.COMPLEX_TYPE
+    ref.relation = SchemaConstants.ORG_DEFAULT
+    def a = new AssignmentType()
+    a.targetRef = ref
+    return a
+}
+
+def makeOrgAssignment = { String oid, boolean isManager ->
+    def ref = new ObjectReferenceType()
+    ref.oid = oid
+    ref.type = OrgType.COMPLEX_TYPE
+    ref.relation = isManager ? SchemaConstants.ORG_MANAGER : SchemaConstants.ORG_DEFAULT
+    def a = new AssignmentType()
+    a.targetRef = ref
+    return a
+}
+
+// IdM Basic User Internal — vzdy (i kdyz disabled)
+assignments << makeRoleAssignment('e24a56ca-655b-4f12-8665-9075a0bf38da')
+
+// LR: Ucet v eDirectory (interni) — vzdy (i kdyz disabled)
+assignments << makeRoleAssignment('eea88bce-f639-4730-a340-78f84fafa4f4')
+
+if (active) {
+    // PPV role a navazane org jednotky/pracoviste
+    def allPpvs = basic.getExtensionPropertyValues(focus, new QName(NS_USER_EXT, 'ppvs')) ?: []
+
+    // orgOid -> true znamena manager relace (manager ma prednost pred default)
+    def orgRelations = [:] as Map<String, Boolean>
+
+    allPpvs.each { def ppvVal ->
+        if (!ppvVal) return
+        def ppvsString = ppvVal.toString().trim()
+        def parts = ppvsString.split(':', 2)
+        if (parts.size() != 2 || !parts[0] || !parts[1]) {
+            log.warn("PPV auto-assignments: spatny format ppvs hodnoty '{}'", ppvsString)
+            return
+        }
+        String personIdentifier = parts[0]
+        String ppvIdentifier = parts[1]
+
+        ObjectQuery ppvQuery = midpoint.getPrismContext().queryFor(RoleType.class)
+                .item(RoleType.F_EXTENSION, new QName(NS_ROLE_EXT, 'personIdentifier')).eq(personIdentifier)
+                .and()
+                .item(RoleType.F_IDENTIFIER).eq(ppvIdentifier)
+                .build()
+
+        RoleType ppvRole = midpoint.repositoryService
+                .searchObjects(RoleType.class, ppvQuery, createNoFetchCollection(), midpoint.getCurrentResult())
+                ?.find()?.asObjectable()
+
+        if (!ppvRole?.oid) {
+            log.warn("PPV auto-assignments: PPV role nenalezena personIdentifier='{}' ppvIdentifier='{}'", personIdentifier, ppvIdentifier)
+            return
+        }
+
+        // Samotna PPV role
+        assignments << makeRoleAssignment(ppvRole.oid)
+
+        boolean isManager = Boolean.parseBoolean(
+                basic.getExtensionPropertyValue(ppvRole, 'isManager')?.toString())
+
+        // OrgUnit
+        String orgUnitId = basic.getExtensionPropertyValue(ppvRole, 'orgUnitId')?.toString()
+        if (orgUnitId) {
+            ObjectQuery ouQuery = midpoint.getPrismContext().queryFor(OrgType.class)
+                    .item(OrgType.F_IDENTIFIER).eq(orgUnitId).build()
+            String ouOid = midpoint.repositoryService
+                    .searchObjects(OrgType.class, ouQuery, createNoFetchCollection(), midpoint.getCurrentResult())
+                    ?.find()?.asObjectable()?.oid
+            if (ouOid) {
+                // manager ma prednost: jednou nastaveny true uz neprepsat na false
+                orgRelations[ouOid] = orgRelations.containsKey(ouOid)
+                        ? (orgRelations[ouOid] || isManager)
+                        : isManager
+            }
+        }
+
+        // WorkPlace
+        String workPlaceId = basic.getExtensionPropertyValue(ppvRole, 'workPlaceId')?.toString()
+        if (workPlaceId) {
+            ObjectQuery wpQuery = midpoint.getPrismContext().queryFor(OrgType.class)
+                    .item(OrgType.F_IDENTIFIER).eq(workPlaceId).build()
+            String wpOid = midpoint.repositoryService
+                    .searchObjects(OrgType.class, wpQuery, createNoFetchCollection(), midpoint.getCurrentResult())
+                    ?.find()?.asObjectable()?.oid
+            if (wpOid) {
+                orgRelations[wpOid] = orgRelations.containsKey(wpOid)
+                        ? (orgRelations[wpOid] || isManager)
+                        : isManager
+            }
+        }
+    }
+
+    orgRelations.each { String orgOid, boolean isManagerRelation ->
+        assignments << makeOrgAssignment(orgOid, isManagerRelation)
+    }
+}
+
+return assignments
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <c:path>assignment</c:path>
+            <set>
+                <!--
+                    Range condition: true = tento assignment spravuje tato sablona (bude vynucen).
+                    false = assignment je mimo rozsah, sablona ho neovlivni (tolerance).
+
+                    Spravovane typy:
+                      - IdM Basic User Internal a LR eDirectory (podle OID)
+                      - PPV role (archetype cfebaee8)
+                      - OrgUnit EKLIS (archetype 4b6220ba) a WorkPlace EKLIS (archetype 1df87d68)
+
+                    Promenna "input" je aktualni AssignmentType hodnota.
+                -->
+                <condition>
+                    <privileges>
+                        <runPrivileged>true</runPrivileged>
+                    </privileges>
+                    <script>
+                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+def MANAGED_STATIC_OIDS = [
+    'e24a56ca-655b-4f12-8665-9075a0bf38da', // IdM Basic User Internal
+    'eea88bce-f639-4730-a340-78f84fafa4f4', // LR: Ucet v eDirectory
+    //'20a20003-97c2-4810-8bd6-cc523adba4c1'  // LR: Ucet v Zimbra e-mail
+] as Set
+
+def MANAGED_ARCHETYPE_OIDS = [
+    'cfebaee8-a067-427c-bb0f-d25a20d2d48b', // PPV
+    '4b6220ba-ebf5-42b7-9d77-d30159f7cdbe', // OrgUnit EKLIS
+    '1df87d68-d72e-4594-8831-b83a69ee2639', // WorkPlace EKLIS
+] as Set
+
+def targetOid = input?.targetRef?.oid
+if (!targetOid) return false
+
+// Nejprve zkontrolovat staticky spravovane OID (bez resolvovani)
+if (targetOid in MANAGED_STATIC_OIDS) return true
+
+// Pro ostatni: resolvovat target a zkontrolovat archetype
+def target = midpoint.resolveReferenceIfExists(input.targetRef)
+if (!target) return false
+
+def archetypeOids = target.archetypeRef?.collect { it.oid } ?: []
+return archetypeOids.any { it in MANAGED_ARCHETYPE_OIDS }
+]]>
+                        </code>
+                    </script>
+                </condition>
+            </set>
+        </target>
+    </mapping>
+
+</objectTemplate>

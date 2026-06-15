@@ -1,0 +1,66 @@
+<role
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        oid="eb629810-3192-421f-8d80-0a64db89e9b9">
+    <name>IdM: Administrátor offline systému NVR Wonderex</name>
+    <displayName>IdM: Administrátor offline systému NVR Wonderex</displayName>
+    <description>Autorizační role pro správce offline systému NVR Wonderex</description>
+    <documentation>Role definující administrátora offline systému NVR Wonderex</documentation>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- IdM role -->
+        </targetRef>
+    </assignment>
+    <parentOrgRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- IdM role -->
+    </parentOrgRef>
+    <roleMembershipRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- IdM role -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: IdM Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </roleMembershipRef>
+
+    <inducement>
+        <description>Autorizační role správce systému NVR Wonderex</description>
+        <targetRef
+                oid="ab61b1a7-0f43-4f04-a5f2-b18bcbe8285b"
+                type="c:RoleType"
+                relation="default" />
+        <focusType>UserType</focusType>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+        </orderConstraint>
+    </inducement>
+
+    <c:indestructible>true</c:indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+
+</role>

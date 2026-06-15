@@ -1,0 +1,208 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="9ba27b8f-1f4e-4e54-9e7d-6e49f590d789">
+    <name>Manažerský report expirace</name>
+    <description>Zobrazuje podřízené identity, kterým vyprší platnost na konci aktuálního měsíce</description>
+    <documentation>Sestava pro manažery zobrazující jejich podřízené (podřízené identity), jejichž platnost vyprší na konci aktuálního měsíce. Vhodná pro proaktivní správu vypršení a plánování obnovení přístupů.</documentation>
+
+    <assignment>
+       <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <baseCollectionRef>
+                <collectionRef oid="800effed-0e5a-4972-8225-2d1eabcf3fb3" type="c:ObjectCollectionType"/>
+            </baseCollectionRef>
+
+            <filter>
+                <q:exists>
+                    <q:path>activation</q:path>
+                    <q:filter>
+                        <q:and>
+                            <!-- is valid -->
+                            <q:greater>
+                                <q:path>validTo</q:path>
+                                <expression xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+                                    <script>
+                                        <code>
+                                            calendar = basic.currentDateTime()
+                                            return calendar
+                                        </code>
+                                    </script>
+                                </expression>
+                            </q:greater>
+
+                            <!-- validation ends at the end of the month -->
+                            <q:lessOrEqual>
+                                <q:path>validTo</q:path>
+                                <expression xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+                                    <script>
+                                        <code>
+                                            import java.util.Calendar
+
+                                            def cal = basic.currentDateTime()
+                                            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH))
+                                            cal.set(Calendar.HOUR_OF_DAY, 23)
+                                            cal.set(Calendar.MINUTE, 59)
+                                            cal.set(Calendar.SECOND, 59)
+                                            cal.set(Calendar.MILLISECOND, 999)
+                                            return cal
+                                        </code>
+                                    </script>
+                                </expression>
+                        </q:lessOrEqual>
+                        </q:and>
+                    </q:filter>
+                </q:exists>
+            </filter>
+        </collection>
+        <view>
+            <identifier>Podřízené účty v organizační jednotce</identifier>
+            <column>
+                <name>nameColumn</name>
+                <path>name</path>
+                <display>
+                    <label>Název</label>
+                </display>
+            </column>
+            <column>
+                <name>validToColumn</name>
+                <path>activation/validTo</path>
+                <display>
+                    <label>Platnost do</label>
+                </display>
+            </column>
+            <column>
+                <name>roleColumn</name>
+                <path>assignment</path>
+                <display>
+                    <label>Role</label>
+                </display>
+                <previousColumn>validToColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[if (!input) return null
+
+def list = []
+report.resolveRoles(input)?.each {
+    def archetypeOids = []
+    it?.asObjectable()?.getArchetypeRef()?.each { archetypeOids.add(it?.getOid()) }
+
+    if (!archetypeOids?.contains("cfebaee8-a067-427c-bb0f-d25a20d2d48b")) {
+        list.add(it?.getName())
+    }
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>ppvsColumn</name>
+                <path>assignment</path>
+                <display>
+                    <label>Prácovní poměry</label>
+                </display>
+                <previousColumn>roleColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[if (!input) return null
+
+def list = []
+report.resolveRoles(input)?.each {
+    def archetypeOids = []
+    it?.asObjectable()?.getArchetypeRef()?.each { archetypeOids.add(it?.getOid()) }
+
+    if (archetypeOids?.contains("cfebaee8-a067-427c-bb0f-d25a20d2d48b")) {
+        list.add(it?.getName())
+    }
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>orgColumn</name>
+                <path>assignment</path>
+                <display>
+                    <label>Organizační složky</label>
+                </display>
+                <previousColumn>ppvsColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[if (!input) return null
+
+def list = []
+report.resolveOrgs(input)?.each {
+    def archetypeOids = []
+    it?.asObjectable()?.getArchetypeRef()?.each { archetypeOids.add(it?.getOid()) }
+
+    if (archetypeOids?.contains("4b6220ba-ebf5-42b7-9d77-d30159f7cdbe")) {
+        list.add(it?.getName())
+    }
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>accountColumn</name>
+                <display>
+                    <label>Účty</label>
+                </display>
+                <previousColumn>orgColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+if (!object) return null
+
+ArrayList<ObjectReferenceType> linkRefs = object?.getLinkRef()
+
+def list = []
+report.resolveLinkRefs(linkRefs, ShadowType.class)?.each {
+    list.add([report.resolveRefName(it?.asObjectable()?.resourceRef), it?.name]?.join(': '))
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <type>UserType</type>
+        </view>
+    </objectCollection>
+    <fileFormat>
+        <type>html</type>
+    </fileFormat>
+</report>

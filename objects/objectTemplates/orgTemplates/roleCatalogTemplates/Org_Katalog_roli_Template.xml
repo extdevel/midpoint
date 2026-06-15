@@ -1,0 +1,63 @@
+<objectTemplate
+	xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+	xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+	xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+	xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+	oid="50000063-da9f-40de-bc86-442084636738">
+	<name>Katalog rolí: Šablona</name>
+	<description>Šablona pro katalog rolí organizačních jednotek</description>
+	<documentation>Šablona definuje pravidla a mapování pro katalog rolí v rámci organizační struktury.
+Momentálně obsahuje zakomentované mapování pro integraci se skupinami Active Directory, které čeká na implementaci.
+TODO: Implementovat mapování na základě podTypu (podtype mapping).</documentation>
+
+	<!-- TODO implement podTyp-->
+	<!--<mapping>
+		<name>AD Groups OU to AD Groups OU assignment mapping</name>
+		<authoritative>true</authoritative>
+		<strength>strong</strength>
+		<source>
+			<c:path>$focus/identifier</c:path>
+		</source>
+		<source>
+			<c:path>$focus/extension/podTyp</c:path>
+		</source>
+		<documentation>Mapování Active Directory skupiny organizačnej štruktúry voči Organizacím v katalógu.</documentation>
+		<expression>
+			<documentation>Vyhľadanie Organizácie v katalógu podľa identifikátora organizačnej jednotky.</documentation>
+			<assignmentTargetSearch>
+				<targetType>c:OrgType</targetType>
+				<filter>
+					<q:and>
+						<q:ref>
+							<q:path>archetypeRef</q:path>
+							<q:value>
+								<oid>92000009-7e06-4264-ac48-cb1a1f24e9eb</oid>
+							</q:value>
+						</q:ref>
+						<q:equal>
+							<q:path>identifier</q:path>
+							<expression>
+								<script>
+									<code><![CDATA[return identifier?.substring(identifier?.indexOf(',OU=') + 1)
+]]></code>
+								</script>
+							</expression>
+						</q:equal>
+					</q:and>
+				</filter>
+			</assignmentTargetSearch>
+		</expression>
+		<target>
+			<c:path>assignment</c:path>
+		</target>
+		<condition>
+			<script>
+				<code><![CDATA[return podTyp?.equals('ad-group-ou')
+]]></code>
+			</script>
+		</condition>
+	</mapping>-->
+
+</objectTemplate>

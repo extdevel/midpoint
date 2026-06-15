@@ -1,0 +1,75 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3"
+      xmlns:scext="http://midpoint.evolveum.com/xml/ns/public/model/scripting/extension-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="f7f32dff-8cf8-4006-a996-36548ea40e4a">
+    <name>Kopírování atributů</name>
+    <description>Kopírování atributů uživatelů</description>
+    <documentation>Tato úloha kopíruje zadané atributy mezi vlastnostmi uživatelských objektů.</documentation>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" />
+    <executionState>runnable</executionState>
+    <schedule>
+        <recurrence>single</recurrence>
+    </schedule>
+    <activity>
+        <work>
+            <nonIterativeScripting>
+                <scriptExecutionRequest>
+                    <s:search>
+                        <s:type>c:UserType</s:type>
+                        <s:action>
+                            <s:type>execute-script</s:type>
+                            <s:parameter>
+                                <s:name>script</s:name>
+                                <c:value xsi:type="c:ScriptExpressionEvaluatorType">
+                                    <c:code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.delta.builder.*
+import com.evolveum.midpoint.prism.delta.ObjectDelta
+import com.evolveum.midpoint.model.api.*
+import com.evolveum.midpoint.prism.path.ItemPath
+import com.evolveum.midpoint.prism.PrismConstants
+import com.evolveum.midpoint.prism.PrismValue
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.prism.PrismPropertyValue
+import com.evolveum.midpoint.prism.polystring.PolyString
+
+
+// seznam atributu, ktere se maji zkopirovat ( stary atribut : novy atribut)
+def attribs = [
+        'personalNumber':'id',
+]
+
+NS_EXT = 'http://ami.cz/xml/ns/userExtension'
+name = input.getName()
+oid = input.getOid()
+
+log.info('Copy Attribs: Processing {} ({})', name, oid)
+attribs.each { attrib ->
+    // attrValues = basic.getExtensionPropertyValues(input, new QName(NS_EXT, attrib?.key));    // extension stary atribut
+    attrValues = basic.getPropertyValues(input, attrib?.key)                                    // bezny stary atribut
+    if (attrValues.size() > 0) {
+        attrItemPath = ItemPath.create(ItemPath.create(PrismConstants.EXTENSION_LOCAL_NAME), new QName(NS_EXT, attrib?.value))          // extension novy atribut
+        //attrItemPath = ItemPath.create(new QName(attrib?.value));                                                                     // bezny novy atribut
+        log.info('Copy Attribs: User {}, Source Attrib {}, Target Attrib {}, values {}', name, attrib?.key, attrib?.value, attrValues)
+        attrValues.each { value ->
+            userDelta = midpoint.deltaFor(UserType.class).item(attrItemPath).replace(value).asObjectDelta(input?.getOid())
+            log.info('Copy Attribs: User {}, Delta = {}', name, userDelta)
+            //midpoint.executeChanges([userDelta], ModelExecuteOptions.create().raw())              // ODKOMENTOVAT PRO OKAMZITE SPUSTENI PRI UPLOAD
+        }
+    }
+}
+]]>
+                                    </c:code>
+                                </c:value>
+                            </s:parameter>
+                        </s:action>
+                    </s:search>
+                </scriptExecutionRequest>
+            </nonIterativeScripting>
+        </work>
+    </activity>
+</task>

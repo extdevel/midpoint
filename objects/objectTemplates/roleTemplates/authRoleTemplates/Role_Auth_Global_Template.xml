@@ -1,0 +1,17 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="70000049-1cee-4847-812c-ecfe3ab2eb37">
+    <name>Role autorizační: Globální šablona</name>
+    <description>Globální šablona pro autentizační role – kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje GUI a základní šablonu pro autentizační role.</documentation>
+
+   <!-- linky na ostatni templates -->
+    <includeRef oid="70000099-461a-4c95-b062-f70ac91ec4ea"/>
+    <includeRef oid="70000048-8b0b-4cd3-980e-1e0af6e218ea"/>
+    <includeRef oid="70000047-9a6d-45f9-90eb-59f91a048002"/>
+
+</objectTemplate>

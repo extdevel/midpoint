@@ -1,0 +1,108 @@
+<lookupTable
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="310f5f15-b9cb-4269-9ce5-50ce0596bc18">
+    <name>Resources</name>
+    <description>Vyhledávací tabulka s mapováním OID zdrojů na jejich zobrazované názvy</description>
+    <documentation>Obsahuje mapování mezi identifikátory (OID) všech dostupných zdrojů dat a jejich českými zobrazovacími názvy. Vychází z eDirectory a offline systémů (EKLIS, EsaDB, OpenVPN, Certifikáty/Tokeny, EPS, EZS, Evidence klíčů, Geoportál T-mapy, ICZ e-Spis, ISDS, JIP KASS, Kniha událostí, Lesis, MPS2014, NDOP, nen.nipez.cz, NextCloud, NVR Wonderex, Piwigo, Telefonní ústředna, YAMACO, Zimbra e-mail). Tabulka se používá pro normalizované zobrazování seznamu dostupných zdrojů v uživatelském rozhraní.</documentation>
+
+    <row>
+        <key>5d1489a2-3382-4924-84b0-b2a96f5f2a40</key>
+        <label>eDirectory</label>
+    </row>
+    <row>
+        <key>233809a8-c1f6-4185-bd05-dc35e5ac6e21</key>
+        <label>Certifikáty/Tokeny</label>
+    </row>
+    <row>
+        <key>c7f553bf-97a9-4309-8426-403808d682c3</key>
+        <label>EKLIS offline</label>
+    </row>
+    <row>
+        <key>68f137b4-32cf-45f7-ba16-d75a3aed63b0</key>
+        <label>EPS</label>
+    </row>
+    <row>
+        <key>e27a86c7-9fd0-487f-90d4-166465b079d3</key>
+        <label>EsaDB</label>
+    </row>
+    <row>
+        <key>2641d55e-82c4-45ed-97db-e991d2173894</key>
+        <label>Evidence klíčů</label>
+    </row>
+    <row>
+        <key>566486c7-216a-4b97-8a50-aea30c9cf1f9</key>
+        <label>EZS</label>
+    </row>
+    <row>
+        <key>be392082-cf3e-4ad2-956c-1443169590ea</key>
+        <label>Geoportal T-mapy</label>
+    </row>
+    <row>
+        <key>70b50732-e3d5-40de-b3ae-3ebe9df55833</key>
+        <label>ICZ e-spis – spisová služba</label>
+    </row>
+    <row>
+        <key>a262a2b2-9af6-4d78-a724-c0f1de05266d</key>
+        <label>ISDS</label>
+    </row>
+    <row>
+        <key>638aef20-4eff-4dfc-83a6-131f59662f06</key>
+        <label>JIP/KASS</label>
+    </row>
+    <row>
+        <key>38fc09f0-c319-4e09-9d86-a7325ebbd481</key>
+        <label>Kniha událostí</label>
+    </row>
+    <row>
+        <key>f5dd5618-93e9-40e9-9266-9bfef2d3165a</key>
+        <label>Lesis</label>
+    </row>
+    <row>
+        <key>9bc1a04a-44c0-4be7-bbfc-bf93e1bbeb7d</key>
+        <label>MPS2014</label>
+    </row>
+    <row>
+        <key>01a6e25b-518a-4d0c-b2f1-85c94b61e4df</key>
+        <label>NDOP</label>
+    </row>
+    <row>
+        <key>086f58c6-1950-4853-9bdb-e74452b3dc7c</key>
+        <label>nen.nipez.cz</label>
+    </row>
+    <row>
+        <key>b5ce6566-74af-4212-845e-db4b21fb5b9a</key>
+        <label>NextCloud</label>
+    </row>
+    <row>
+        <key>41b9b826-366c-4ae7-8275-502afca1fa5f</key>
+        <label>NVR Wonderex</label>
+    </row>
+    <row>
+        <key>718860dd-0af3-427f-a0af-836200cb3369</key>
+        <label>OpenVPN</label>
+    </row>
+    <row>
+        <key>9f497ac2-e60c-488b-9d4c-bf7a757b08e2</key>
+        <label>Piwigo</label>
+    </row>
+    <row>
+        <key>2b46bbb7-b07f-4f89-8d16-d1cbb794f419</key>
+        <label>Telefonní ústředna</label>
+    </row>
+    <row>
+        <key>eb168034-7cda-4282-90d8-beec7ee4631e</key>
+        <label>YAMACO</label>
+    </row>
+    <row>
+        <key>14a7624f-febf-4b6f-b3a0-3452ca84aa59</key>
+        <label>Zimbra e-mail</label>
+    </row>
+</lookupTable>

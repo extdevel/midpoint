@@ -1,0 +1,171 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+	  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3"
+	  xmlns:api="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+	  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+	  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+	  oid="55600005-7351-4449-8e02-72116ed77b06">
+	<name>Notifikace externistů 14 dní před vypršením platnosti</name>
+	<description>Notifikace externistů 14 dní před vypršením platnosti</description>
+	<documentation>Tato úloha informuje externisty e-mailem o tom, že jejich platnost vyprší za 14 dní.</documentation>
+	<ownerRef oid="00000000-0000-0000-0000-000000000002" type="UserType" />
+	<binding>loose</binding>
+	<schedule>
+		<recurrence>recurring</recurrence>
+		<cronLikePattern>0 15 6 ? * *</cronLikePattern>
+		<misfireAction>executeImmediately</misfireAction>
+	</schedule>
+	<threadStopAction>restart</threadStopAction>
+	<executionState>runnable</executionState>
+	<schedulingState>ready</schedulingState>
+	<indestructible>true</indestructible>
+	<assignment>
+		<targetRef oid="00000000-0000-0000-0000-000000000509" relation="org:default" type="c:ArchetypeType">
+			<!-- Iterative bulk action task -->
+		</targetRef>
+		<activation>
+			<effectiveStatus>enabled</effectiveStatus>
+		</activation>
+	</assignment>
+	<activity>
+		<work>
+			<iterativeScripting>
+				<objects>
+					<type>UserType</type>
+					<query>
+						<q:filter>
+							<q:text>
+<![CDATA[archetypeRef/@/name = "Archetyp MŽP: Externista" and
+activation/effectiveStatus="enabled" and
+(activation/validTo <= `basic.roundUpToEndOfDay(basic.fromNow("P14D"))`
+and
+activation/validTo >= `basic.roundDownToMidnight(basic.currentDateTime())`)
+]]>
+							</q:text>
+						</q:filter>
+					</query>
+				</objects>
+				<scriptExecutionRequest>
+					<s:pipeline>
+						<s:action>
+							<s:type>notify</s:type>
+							<s:parameter>
+								<s:name>handler</s:name>
+								<value>
+									<generalNotifier>
+										<recipientExpression>
+											<privileges>
+												<runPrivileged>true</runPrivileged>
+											</privileges>
+											<script>
+												<code>
+<![CDATA[import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+
+
+def NS_EXT = 'http://ami.cz/xml/ns/userExtension'
+def user = event?.object?.asObjectable()
+def garantRef = ObjectTypeUtil.getExtensionReferenceValues(user, new QName(NS_EXT, 'garantRef'))
+def emails = []
+
+emails.add(user?.getEmailAddress())
+
+garantRef?.each { ref ->
+	def garant = midpoint.getUserByOid(ref?.oid)
+	if (garant?.getEmailAddress()) emails.add(garant?.getEmailAddress())
+}
+
+log.info("DEBUG emails: " + emails.join(","))
+
+return emails
+]]>
+												</code>
+											</script>
+										</recipientExpression>
+										<subjectExpression>
+											<script>
+												<code>
+<![CDATA[return ("Blíží se vypršení platnosti externisty")
+]]>
+												</code>
+											</script>
+										</subjectExpression>
+										<fromExpression>
+											<script>
+												<code>
+<![CDATA[return '$(system.configuration.mail.defaultFrom)'
+]]>
+												</code>
+											</script>
+										</fromExpression>
+										<bodyExpression>
+											<privileges>
+												<runPrivileged>true</runPrivileged>
+											</privileges>
+											<script>
+												<code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import groovy.text.SimpleTemplateEngine
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+
+
+def NS_EXT = 'http://ami.cz/xml/ns/userExtension'
+
+user = event?.object?.asObjectable()
+
+def garantRef = ObjectTypeUtil.getExtensionReferenceValues(user, new QName(NS_EXT, 'garantRef'))
+def garantFullNames = []
+
+garantRef?.each { ref ->
+	def garant = midpoint.getUserByOid(ref?.oid)
+	if (garant?.getFullName()) garantFullNames.add(garant?.getFullName())
+}
+def garantFullNamesStr = garantFullNames.join(",")
+
+def organizationalPlacementWPDisplayNamesList = []
+def organizationalPlacementOUDisplayNamesList = []
+def allExternalOrgs = midpoint.getParentOrgs(user)
+for (OrgType org in allExternalOrgs) {
+	if (org?.getArchetypeRef()?.getFirst()?.getOid()?.equals("1df87d68-d72e-4594-8831-b83a69ee2639")) {
+		organizationalPlacementWPDisplayNamesList.add(org?.getDisplayName()?.getOrig())
+	} else if (org?.getArchetypeRef()?.getFirst()?.getOid()?.equals("4b6220ba-ebf5-42b7-9d77-d30159f7cdbe")) {
+		organizationalPlacementOUDisplayNamesList.add(org?.getDisplayName()?.getOrig())
+	}
+}
+
+def mailTemplate = '''$(@../../../emailTemplates/externalTemplates/activation_end_for_external.html)'''
+
+def binding = [
+		'fullName'   					: basic.stringify(user?.fullName),
+		'personalNumber'				: basic.stringify(user?.personalNumber),
+		'userName'   					: basic.stringify(user?.name),
+		'mobilePhone'					: (basic.stringify(user?.telephoneNumber) ?: '- neuvedeno -'),
+		'telephone'						: (basic.stringify(basic.getExtensionPropertyValue(user, new QName(NS_EXT, 'pevnaLinka')))) ?: '- neuvedeno -',
+		'email'      					: (basic.stringify(user?.emailAddress) ?:  '- neuvedeno -'),
+		'garant'	 					: garantFullNamesStr,
+		'organizationalWPPlacement' 	: (organizationalPlacementWPDisplayNamesList?.join(", ") ?: '- neuvedeno -'),
+		'organizationalOUPlacement'		: (organizationalPlacementOUDisplayNamesList?.join(", ") ?: '- neuvedeno -')
+]
+
+def engine = new SimpleTemplateEngine()
+def template = engine.createTemplate(mailTemplate)
+return template.make(binding).toString()
+]]>
+												</code>
+											</script>
+										</bodyExpression>
+										<contentType>text/html; charset=UTF-8</contentType>
+										<transport>mailpit</transport>
+									</generalNotifier>
+								</value>
+							</s:parameter>
+						</s:action>
+					</s:pipeline>
+				</scriptExecutionRequest>
+			</iterativeScripting>
+		</work>
+	</activity>
+</task>

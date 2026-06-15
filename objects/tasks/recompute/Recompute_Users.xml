@@ -1,0 +1,46 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="36e258a0-db78-413f-a57c-4911d0b9c892">
+    <name>Přepočet uživatelů</name>
+    <description>Plánovaná úloha přepočítání uživatelů (identit). Denně v 00:30 přepočítává všechny objekty typu UserType za účelem aktualizace odvozených atributů a přiřazených rolí.</description>
+    <documentation>Rekurentní úloha pro přepočítání (recomputation) všech objektů typu UserType v IdM systému. Úloha je spouštěna podle cron výrazu denně v 00:30 (0 30 0 * * ?) a využívá 8 paralelních worker threads. Přepočítání zajišťuje aplikaci aktuálních mappings z objectTemplate, vyhodnocení assignments a inducements, aktualizaci provisioning do cílových systémů a synchronizaci identitních atributů. Úloha je vázána na archetyp System Recomputation Task (OID 00000000-0000-0000-0000-000000000502).</documentation>
+    <assignment>
+        <targetRef oid="00000000-0000-0000-0000-000000000502"
+                   relation="org:default"
+                   type="c:ArchetypeType" />
+    </assignment>
+    <archetypeRef oid="00000000-0000-0000-0000-000000000502"
+                  relation="org:default"
+                  type="c:ArchetypeType" />
+    <roleMembershipRef oid="00000000-0000-0000-0000-000000000502"
+                       relation="org:default"
+                       type="c:ArchetypeType" />
+    <executionState>closed</executionState>
+    <schedulingState>closed</schedulingState>
+    <category>Recomputation</category>
+    <binding>loose</binding>
+    <schedule>
+        <recurrence>recurring</recurrence>
+        <cronLikePattern>0 30 0 * * ?</cronLikePattern>
+        <misfireAction>reschedule</misfireAction>
+    </schedule>
+    <threadStopAction>reschedule</threadStopAction>
+    <activity>
+        <work>
+            <recomputation>
+                <objects>
+                    <type>c:UserType</type>
+                </objects>
+            </recomputation>
+        </work>
+        <distribution>
+            <workerThreads>8</workerThreads>
+        </distribution>
+    </activity>
+</task>

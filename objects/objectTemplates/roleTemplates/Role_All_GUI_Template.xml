@@ -1,0 +1,152 @@
+<objectTemplate
+		xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+		xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+		xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+		xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+		xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+		xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+		oid="70000098-fc9f-4ce6-ac65-4352b71688d1">
+	<name>Role (všechny): GUI šablona</name>
+	<description>GUI šablona pro všechny role – definuje viditelnost polí</description>
+	<documentation>Šablona nastavuje, která pole budou viditelná a editovatelná v uživatelském rozhraní pro všechny role.
+Obsahuje viditelné pole identifikátoru a sadu ignorovaných polí, která nejsou zobrazena v GUI.</documentation>
+
+	<item>
+		<ref>identifier</ref>
+		<displayName>Identifikátor</displayName>
+		<c:displayOrder>1200</c:displayOrder>
+		<c:description>Pole identifikátoru role – pouze pro čtení, bez možnosti změny</c:description>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<!-- TODO implement podTyp -->
+	<!--<item>
+		<ref>extension/podTyp</ref>
+		<c:displayName>Typ role</c:displayName>
+		<c:displayOrder>2000</c:displayOrder>
+		<valueEnumerationRef oid="9900092-1546-4e46-859f-c48a22c23cc9"
+							 relation="default"
+							 type="LookupTableType" />
+		<limitations>
+			<minOccurs>1</minOccurs>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>-->
+
+	<!-- ignorovane polozky -->
+
+	<item>
+		<ref>indestructible</ref>
+		<c:description>Pole indestructible – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>documentation</ref>
+		<c:description>Pole dokumentace – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>lifecycleState</ref>
+		<c:description>Pole stavu životního cyklu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>preferredLanguage</ref>
+		<c:description>Pole preferovaného jazyka – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>timezone</ref>
+		<c:description>Pole časového pásma – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>locale</ref>
+		<c:description>Pole lokalizace – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>emailAddress</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>telephoneNumber</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>costCenter</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>locality</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>jpegPhoto</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>idempotence</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+</objectTemplate>

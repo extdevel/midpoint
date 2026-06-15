@@ -1,0 +1,65 @@
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="7efdb12d-7aa7-44a9-8ed8-a283407028ff">
+    <name>IdM: Běžný uživatel Externista</name>
+    <displayName>IdM: Běžný uživatel Externista</displayName>
+    <description>Autorizační role pro externisty v systemu IdM</description>
+    <documentation>Tata role poskytuje zakladni prava pro externiste.</documentation>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- IdM role -->
+        </targetRef>
+    </assignment>
+    <parentOrgRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- IdM role -->
+    </parentOrgRef>
+    <roleMembershipRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- IdM role -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: IdM Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </roleMembershipRef>
+    <activation/>
+
+    <inducement>
+        <description>Autorizační role: základní externí uživatel</description>
+        <targetRef
+                oid="1b22ba02-674e-40f0-9c10-a289ee3db77b"
+                type="c:RoleType"
+                relation="default" />
+        <focusType>UserType</focusType>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+        </orderConstraint>
+    </inducement>
+
+    <indestructible>true</indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+</role>

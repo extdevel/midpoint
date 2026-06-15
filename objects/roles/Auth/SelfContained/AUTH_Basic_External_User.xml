@@ -1,0 +1,156 @@
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="1b22ba02-674e-40f0-9c10-a289ee3db77b">
+    <name>AUTH-R: Externista</name>
+    <displayName>AUTH-R: Externista</displayName>
+    <description>Autorizační role pro externisty</description>
+    <documentation>
+        Členové role Externista mohou:
+        prohlížet svůj profil (AUTH-R: Basic User)
+    </documentation>
+
+    <parentOrgRef oid="$(midpoint.kr.ou.authRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.authRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.authRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+    </roleMembershipRef>
+
+    <assignment>
+        <targetRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                   relation="org:default"
+                   type="c:ArchetypeType"/>
+    </assignment>
+
+    <archetypeRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                  relation="org:default"
+                  type="c:ArchetypeType"/>
+
+    <inducement>
+        <targetRef oid="6bd70a97-7fc0-4e57-9283-340e8bbf8af7"
+                   relation="org:default"
+                   type="c:RoleType"/>
+    </inducement>
+
+    <authorization>
+        <name>gui-self-service-access</name>
+        <description>
+            Povolí přístup ke všem operacím samoobsluhy v grafickém rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#selfCredentials</action>
+    </authorization>
+
+    <authorization>
+        <name>self-credentials-request</name>
+        <description>
+            Povolí modifikaci vlastních přihlašovacích údajů uživatele. Upozorňujeme, že se jedná o autorizaci Request fáze.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#changeCredentials</action>
+        <phase>request</phase>
+        <object>
+            <special>self</special>
+        </object>
+        <item>credentials</item>
+    </authorization>
+
+    <authorization>
+        <name>self-execution-modify</name>
+        <description>
+            Autorizace umožňující samo-modifikaci přihlašovacích údajů, ale pouze ve fázi spuštění.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <phase>execution</phase>
+        <object>
+            <special>self</special>
+        </object>
+        <item>credentials</item>
+    </authorization>
+
+    <authorization>
+        <name>self-shadow-credentials-request</name>
+        <description>
+            Povolí modifikaci přihlašovacích údajů všech účtů uživatelů. Upozorňujeme, že se jedná o autorizaci Request fáze.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#changeCredentials</action>
+        <phase>request</phase>
+        <object>
+            <type>ShadowType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+        <item>credentials</item>
+    </authorization>
+
+    <authorization>
+        <name>self-shadow-credentials-execution</name>
+        <description>
+            Povolí modifikaci přihlašovacích údajů všech účtů uživatelů. Upozorňujeme, že se jedná o autorizaci execution fáze.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#changeCredentials</action>
+        <phase>execution</phase>
+        <object>
+            <type>ShadowType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+        <item>credentials</item>
+    </authorization>
+
+    <adminGuiConfiguration>
+        <homePage>
+            <type>UserType</type>
+            <widget>
+                <identifier>myAccess</identifier>
+                <visibility>hidden</visibility>
+                <action>
+                    <identifier>requestAccess</identifier>
+                    <visibility>hidden</visibility>
+                </action>
+            </widget>
+            <widget>
+                <identifier>credentialsWidget</identifier>
+                <visibility>hidden</visibility>
+                <action>
+                    <identifier>credentials-widget-action</identifier>
+                    <visibility>hidden</visibility>
+                </action>
+            </widget>
+        </homePage>
+        <selfProfilePage>
+            <type>UserType</type>
+            <panel>
+                <identifier>password</identifier>
+                <visibility>hidden</visibility>
+            </panel>
+            <panel>
+                <identifier>credentials</identifier>
+                <visibility>hidden</visibility>
+            </panel>
+            <panel>
+                <identifier>requestAccess</identifier>
+                <visibility>hidden</visibility>
+            </panel>
+
+        </selfProfilePage>
+    </adminGuiConfiguration>
+
+    <c:indestructible>true</c:indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+</role>

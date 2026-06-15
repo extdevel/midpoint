@@ -1,0 +1,66 @@
+<role
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        oid="83d09891-0cbc-4e2d-81e8-9eda573827b2">
+    <name>IdM: Administrátor eDirectory</name>
+    <displayName>IdM: Administrátor eDirectory</displayName>
+    <description>Autorizační role pro správce eDirectory</description>
+    <documentation>Role definující administrátora eDirectory</documentation>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- IdM role -->
+        </targetRef>
+    </assignment>
+    <parentOrgRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- IdM role -->
+    </parentOrgRef>
+    <roleMembershipRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- IdM role -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: IdM Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </roleMembershipRef>
+
+    <inducement>
+        <description>Autorizační role správce eDirectory</description>
+        <targetRef
+                oid="d24ae8bc-db8e-4fe1-90b7-26ffd481eacf"
+                type="c:RoleType"
+                relation="default" />
+        <focusType>UserType</focusType>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+        </orderConstraint>
+    </inducement>
+
+    <c:indestructible>true</c:indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+
+</role>

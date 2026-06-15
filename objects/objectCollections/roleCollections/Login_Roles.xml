@@ -1,0 +1,20 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="f47b1cf8-e034-4363-b38f-589ec87893a1">
+    <name>Role: Přihlašovací role</name>
+    <description>Kolekce přihlašovacích rolí</description>
+    <documentation>Kolekce všech přihlašovacích rolí (Účet v aplikaci). Obsahuje všechny role mající archetyp "MŽP Role Archetype: Login Role".</documentation>
+    <type>RoleType</type>
+    <filter>
+        <q:ref>
+            <q:path>archetypeRef</q:path>
+            <q:value oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c"/>
+        </q:ref>
+    </filter>
+</objectCollection>

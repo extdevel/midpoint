@@ -1,0 +1,112 @@
+<archetype
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="6f1423db-aa75-4723-8787-8f8268c25eb5">
+    <name>Archetyp MŽP: Meta role</name>
+    <description>Archetyp pro meta role</description>
+    <documentation>Archetyp pro meta role – role o rolích. Meta role se používají pro seskupování a kategorizaci jiných rolí.</documentation>
+    <displayName>ARCHETYPE: Meta role</displayName>
+
+    <assignment>
+        <assignmentRelation>
+            <description>Tento archetyp lze přiřadit roli.</description>
+            <holderType>RoleType</holderType>
+        </assignmentRelation>
+    </assignment>
+
+    <archetypePolicy>
+        <objectTemplateRef oid="70000039-bdec-494f-a949-86cc03f0392a"/>
+        <assignmentHolderRelationApproach>closed</assignmentHolderRelationApproach>
+        <display>
+            <label>Meta role</label>
+            <pluralLabel>Meta role</pluralLabel>
+            <tooltip>Meta role</tooltip>
+            <icon>
+                <cssClass>fa fa-cubes</cssClass>
+                <color>LightSalmon</color>
+            </icon>
+        </display>
+        <adminGuiConfiguration>
+            <objectDetails>
+                <type>RoleType</type>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panelType>allAssignments</panelType>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>policyRuleInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>inducedEntitlements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>focusMappingsInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>focusMappingsInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>activation</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>password</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusTriggers</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusCases</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>applicablePolicies</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>roleGovernance</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>projections</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>inducedBy</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+            </objectDetails>
+        </adminGuiConfiguration>
+    </archetypePolicy>
+
+</archetype>

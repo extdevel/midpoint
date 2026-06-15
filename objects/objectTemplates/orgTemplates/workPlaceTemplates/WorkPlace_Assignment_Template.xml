@@ -1,0 +1,143 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="63179064-c99e-43ba-9dfa-7b4d765bd7d0">
+    <name>Pracovní místo: Šablona přiřazení</name>
+    <description>Šablona pro správu přiřazení archetypu a pozic pracovních míst</description>
+    <documentation>Šablona definuje pravidla pro automatické přiřazování archetypu pracovního místa a vazeb na nadřazená pracovní místa.
+Obsahuje mapování pro archetyp WorkPlace, přiřazení nadřazeného pracovního místa a přiřazení na root pracovní místo.</documentation>
+
+    <mapping>
+        <name>Mapování archetypu pracovního místa</name>
+        <description>Automatické přiřazení archetypu pro pracovní místa</description>
+        <documentation>Mapování, které automaticky přiřadí archetyp pracovního místa (WorkPlace) všem pracovním místům v systému.
+Tento archetyp slouží k identifikaci a rozlišení pracovních míst od ostatních typů objektů.</documentation>
+        <authoritative>true</authoritative>
+        <c:strength>strong</c:strength>
+        <expression>
+            <documentation>Přiřadí pevný archetyp WorkPlace (oid: 1df87d68-d72e-4594-8831-b83a69ee2639)</documentation>
+            <value>
+                <targetRef oid="1df87d68-d72e-4594-8831-b83a69ee2639"
+                           type="c:ArchetypeType" />
+            </value>
+        </expression>
+        <target>
+            <c:path>assignment</c:path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Přidání přiřazení nadřazeného pracovního místa</name>
+        <description>Přiřazení nadřazeného pracovního místa</description>
+        <documentation>Mapování přiřazuje nadřazené pracovní místo na základě superiorWorkPlaceId.
+Hledá pracovní místo se shodným identifikátorem v systému a vytváří vazbu nadřazenosti.
+Kontroluje, aby se nevytvářely neplatné reference (null nebo 0).
+Podmínka: Neuplatňuje se pro "Správu Národního parku Šumava" která má zvláštní návrh do root jednotky.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/superiorWorkPlaceId</path>
+        </source>
+        <source>
+            <path>displayName</path>
+        </source>
+        <expression>
+            <documentation>Hledá nadřazené pracovní místo s odpovídajícím identifikátorem (superiorWorkPlaceId) a archetypu WorkPlace</documentation>
+            <assignmentTargetSearch>
+                <targetType>c:OrgType</targetType>
+                <filter>
+                    <q:and>
+                        <q:ref>
+                            <q:path>archetypeRef</q:path>
+                            <q:value>
+                                <oid>1df87d68-d72e-4594-8831-b83a69ee2639</oid>
+                            </q:value>
+                        </q:ref>
+                        <q:equal>
+                            <q:matching>stringIgnoreCase</q:matching>
+                            <q:path>identifier</q:path>
+                            <expression>
+                                <queryInterpretationOfNoValue>filterNone</queryInterpretationOfNoValue>
+                                <script>
+                                    <code>
+<![CDATA[if (superiorWorkPlaceId && superiorWorkPlaceId!=0) {
+    return superiorWorkPlaceId?.toString()
+} else {
+    return null
+}
+]]>
+                                    </code>
+                                </script>
+                            </expression>
+                        </q:equal>
+                    </q:and>
+                </filter>
+            </assignmentTargetSearch>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+        <condition>
+            <documentation>Podmínka: Aplikuje se pouze na jednotky, které nejsou "Správa Národního parku Šumava" (root jednotka)</documentation>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+return !displayName?.norm?.equals("sprava narodniho parku sumava")
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+
+    <mapping>
+        <name>Mapování na kořen WP</name>
+        <description>Mapování root pracovního místa pro top-level jednotku</description>
+        <documentation>Mapování přiřazuje root pracovní místo ("Pracovní místa") pro top-level jednotky (v tomto případě "Správa Národního parku Šumava").
+Toto mapování vytváří vazbu na root kontejner všech pracovních míst v systému.
+Podmínka: Aplikuje se pouze na "Správu Národního parku Šumava", která je top-level jednotkou.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>displayName</path>
+        </source>
+        <expression>
+            <documentation>Hledá root kontejner pracovních míst s názvem "Pracovní místa" a archetypu WorkPlace</documentation>
+            <assignmentTargetSearch>
+                <targetType>c:OrgType</targetType>
+                <filter>
+                    <q:and>
+                        <q:ref>
+                            <q:path>archetypeRef</q:path>
+                            <q:value>
+                                <oid>1df87d68-d72e-4594-8831-b83a69ee2639</oid>
+                            </q:value>
+                        </q:ref>
+                        <q:equal>
+                            <q:path>name</q:path>
+                            <q:value>Pracovní místa</q:value>
+                        </q:equal>
+                    </q:and>
+                </filter>
+            </assignmentTargetSearch>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+        <condition>
+            <documentation>Podmínka: Aplikuje se pouze na "Správu Národního parku Šumava" (top-level jednotku)</documentation>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+return displayName?.norm?.equals("sprava narodniho parku sumava")
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+</objectTemplate>

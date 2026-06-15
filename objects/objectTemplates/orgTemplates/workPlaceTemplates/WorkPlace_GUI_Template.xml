@@ -1,0 +1,594 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        oid="4d2d7df1-1b53-477e-b7d9-dc20a75d8731">
+    <name>Pracovní místo: GUI šablona</name>
+    <description>GUI šablona pro pracovní místa - definuje viditelnost a editovatelnost polí</description>
+    <documentation>Šablona nastavuje, která pole budou viditelná a editovatelná v uživatelském rozhraní pro pracovní místa.
+Obsahuje zdůrazněná pole (basic information) která jsou jen pro čtení a ignorovaná pole která nejsou viditelná.</documentation>
+
+    <!-- ZDŮRAZNĚNÁ POLE - viditelná a jen pro čtení -->
+    <item>
+        <description>Interní jméno pracovního místa (jen pro čtení)</description>
+        <ref>name</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Identifikátor pracovního místa (jen pro čtení)</description>
+        <ref>identifier</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Popis pracovního místa (jen pro čtení)</description>
+        <ref>description</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Zobrazované jméno pracovního místa (jen pro čtení)</description>
+        <ref>displayName</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>ID organizační jednotky, ke které patří pracovní místo</description>
+        <ref>extension/orgUnitId</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Kód organizační jednotky, ke které patří pracovní místo</description>
+        <ref>extension/orgUnitCode</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Jméno nadřízené organizační jednotky</description>
+        <ref>extension/superiorOrgUnitName</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Kód nadřízené organizační jednotky</description>
+        <ref>extension/superiorOrgUnitCode</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>ID nadřízené organizační jednotky</description>
+        <ref>extension/superiorOrgUnitId</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Popis organizační jednotky, ke které patří pracovní místo</description>
+        <ref>extension/orgUnitDescription</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Kód pracovního místa (jen pro čtení)</description>
+        <ref>extension/workPlaceCode</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+    <item>
+        <description>Kód nadřazeného pracovního místa (jen pro čtení)</description>
+        <ref>extension/superiorWorkPlaceCode</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+    <item>
+        <description>ID nadřazeného pracovního místa (jen pro čtení)</description>
+        <ref>extension/superiorWorkPlaceId</ref>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+    <item>
+        <description>Jméno nadřazeného pracovního místa (jen pro čtení)</description>
+        <ref>extension/superiorWorkPlaceName</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Popis pracovního místa (jen pro čtení)</description>
+        <ref>extension/workPlaceDescription</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Administrativní status (aktivní/neaktivní)</description>
+        <documentation>Pole indikující, zda je pracovní místo aktivní nebo neaktivní v systému.</documentation>
+        <ref>activation/administrativeStatus</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Datum do kterého je pracovní místo platné</description>
+        <ref>activation/validTo</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Datum od kterého je pracovní místo platné</description>
+        <ref>activation/validFrom</ref>
+        <emphasized>true</emphasized>
+        <c:limitations>
+            <c:layer>presentation</c:layer>
+            <access>
+                <modify>false</modify>
+                <add>false</add>
+            </access>
+        </c:limitations>
+    </item>
+
+    <!-- IGNOROVANE POLOZKY -->
+
+    <item>
+        <ref>extension/orgUnitName</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/orgUnitId</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/orgUnitCode</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/orgUnitDescription</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>description</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/workPlaceId</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/superiorOrgUnitName</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/superiorOrgUnitId</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/superiorOrgUnitCode</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/workPlaceId</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+
+    <item>
+        <ref>extension/superior</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/isManager</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/employment</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/isPrimaryEmployment</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/personIdentifier</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/departmentCode</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/departmentName</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>extension/employmentCode</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>locality</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>emailAddress</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>telephoneNumber</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>description</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>jpegPhoto</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>idempotence</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>requestable</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>indestructible</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>riskLevel</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>delegable</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>activation/lockoutStatus</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>activation/lockoutExpirationTimestamp</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>documentation</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>costCenter</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>organizationalUnit</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>nickName</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>subtype</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>lifecycleState</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>preferredLanguage</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>timezone</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>locale</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>tenantRef</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <ref>tenant</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>mailDomain</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>tenantRef</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>displayOrder</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+    <item>
+        <ref>securityPolicyRef</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+</objectTemplate>

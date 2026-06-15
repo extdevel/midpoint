@@ -1,0 +1,20 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="95a651c7-6880-4a25-93ae-e7ab8e2dfc2c">
+    <name>Role: Meta role</name>
+    <description>Kolekce meta rolí</description>
+    <documentation>Kolekce všech meta rolí. Obsahuje všechny role mající archetyp "ARCHETYPE: Meta Role".</documentation>
+    <type>RoleType</type>
+    <filter>
+        <q:ref>
+            <q:path>archetypeRef</q:path>
+            <q:value oid="6f1423db-aa75-4723-8787-8f8268c25eb5"/>
+        </q:ref>
+    </filter>
+</objectCollection>

@@ -1,0 +1,66 @@
+<role
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        oid="f9d7159d-1eb6-4c23-aaad-0da2b6b13b56">
+    <name>IdM: Administrátor offline systému nen.nipez.cz</name>
+    <displayName>IdM: Administrátor offline systému nen.nipez.cz</displayName>
+    <description>Autorizační role pro správce offline systému nen.nipez.cz</description>
+    <documentation>Role definující administrátora offline systému nen.nipez.cz</documentation>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- IdM role -->
+        </targetRef>
+    </assignment>
+    <parentOrgRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- IdM role -->
+    </parentOrgRef>
+    <roleMembershipRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- IdM role -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: IdM Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </roleMembershipRef>
+
+    <inducement>
+        <description>Autorizační role správce systému nen.nipez.cz</description>
+        <targetRef
+                oid="c99e189b-7339-4b57-aa17-4c3211b8651f"
+                type="c:RoleType"
+                relation="default" />
+        <focusType>UserType</focusType>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+        </orderConstraint>
+    </inducement>
+
+    <c:indestructible>true</c:indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+
+</role>

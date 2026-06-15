@@ -1,0 +1,46 @@
+<archetype
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="92000009-7e06-4264-ac48-cb1a1f24e9eb">
+    <name>Archetyp MŽP: Katalog rolí</name>
+    <description>Archetyp katalogu rolí</description>
+    <documentation>Archetyp definující polohu a chování katalogu rolí (role catalog) v midPointu. Slouží jako organizační struktura pro seskupování a katalogizaci dostupných rolí pro koncové uživatele.</documentation>
+
+    <archetypePolicy>
+        <objectTemplateRef oid="50000061-d4e6-4a24-b0d7-606ab8088f5d"/>
+        <assignmentHolderRelationApproach>closed</assignmentHolderRelationApproach>
+        <display>
+            <label>Katalog rolí</label>
+            <pluralLabel>Katalog rolí</pluralLabel>
+            <tooltip>Organizační jednotky pro Katalog rolí</tooltip>
+            <icon>
+                <cssClass>fa fa-building</cssClass>
+                <color>SeaGreen</color>
+            </icon>
+        </display>
+    </archetypePolicy>
+
+    <assignment>
+        <assignmentRelation>
+            <description>Přiřazení OU Katalogu rolí</description>
+            <holderArchetypeRef oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"/>
+            <relation>default</relation>
+        </assignmentRelation>
+    </assignment>
+
+    <inducement>
+        <assignmentRelation>
+            <description>Přiřazení OU Katalogu rolí</description>
+            <holderArchetypeRef oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0"/>
+            <relation>default</relation>
+        </assignmentRelation>
+    </inducement>
+
+</archetype>

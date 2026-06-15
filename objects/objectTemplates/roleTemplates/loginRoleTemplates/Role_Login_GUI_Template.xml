@@ -1,0 +1,119 @@
+<objectTemplate
+	xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+	xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+	xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+	xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+	oid="70000068-1970-40de-8e54-4ba2c8503007">
+	<name>Role přihlašovací: GUI šablona</name>
+	<description>GUI šablona pro přihlašovací role – definuje viditelnost polí</description>
+	<documentation>Šablona nastavuje, která pole budou viditelná a editovatelná v uživatelském rozhraní pro přihlašovací role.
+Obsahuje viditelná pole názvu, zobrazovaného jména a popisu s omezeným přístupem.</documentation>
+
+	<item>
+		<ref>name</ref>
+		<displayName>Název</displayName>
+		<help>Unikátní název role</help>
+		<c:description>Pole názvu role – pouze pro čtení, bez možnosti změny</c:description>
+		<c:displayOrder>1000</c:displayOrder>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>displayName</ref>
+		<displayName>Zobrazované jméno</displayName>
+		<help>Zobrazované jméno role</help>
+		<c:description>Pole zobrazovaného jména role – pouze pro čtení, bez možnosti změny</c:description>
+		<c:displayOrder>1100</c:displayOrder>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>description</ref>
+		<displayName>Popis</displayName>
+		<help>Popis role</help>
+		<c:description>Pole popisu role – pouze pro čtení, bez možnosti změny</c:description>
+		<c:displayOrder>1200</c:displayOrder>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<!-- ignorovane polozky -->
+
+	<item>
+		<ref>identifier</ref>
+		<c:description>Pole identifikátoru – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<!-- TODO implement podTyp-->
+	<!--<item>
+		<ref>extension/podTyp</ref>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>-->
+
+	<item>
+		<ref>riskLevel</ref>
+		<c:description>Pole úrovně rizika – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>tenantRef</ref>
+		<c:description>Pole reference na tenanta – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>delegable</ref>
+		<c:description>Pole delegovatelnosti – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+
+	<item>
+		<ref>requestable</ref>
+		<c:description>Pole zadu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>					
+	
+</objectTemplate>

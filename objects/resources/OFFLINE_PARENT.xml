@@ -1,0 +1,751 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns:conf="http://midpoint.evolveum.com/xml/ns/public/connector/builtin-1/bundle/com.evolveum.midpoint.provisioning.ucf.impl.builtin/ManualConnector"
+          oid="e8e0d32e-77f4-47c7-b3a0-f1cd52a43a41">
+    <name>Offline Abstract Parent</name>
+    <description>Offline abstraktní nadřazený objekt pro definice offline systémů</description>
+    <documentation>Abstraktní zdroj dat jako nadřazený objekt pro všechny offline systémy. Definuje společné vlastnosti, konfiguraci konektoru a schémata pro offline spravované systémy.</documentation>
+    <indestructible>true</indestructible>
+    <abstract>true</abstract>
+    <connectorRef type="c:ConnectorType">
+        <filter>
+            <q:equal>
+                <q:path>c:connectorType</q:path>
+                <q:value>ManualConnector</q:value>
+            </q:equal>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration/>
+    <projection>
+        <assignmentPolicyEnforcement>full</assignmentPolicyEnforcement>
+    </projection>
+    <schema>
+        <definition>
+            <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                        xmlns:ra="http://midpoint.evolveum.com/xml/ns/public/resource/annotation-3"
+                        xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                        xmlns:a="http://prism.evolveum.com/xml/ns/public/annotation-3"
+                        elementFormDefault="qualified"
+                        targetNamespace="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3">
+                <xsd:import namespace="http://prism.evolveum.com/xml/ns/public/annotation-3" />
+                <xsd:import namespace="http://midpoint.evolveum.com/xml/ns/public/resource/annotation-3" />
+                <xsd:complexType name="user">
+                    <xsd:annotation>
+                        <xsd:appinfo>
+                            <ra:resourceObject />
+                            <ra:identifier>ri:objectGUID</ra:identifier>
+                            <ra:displayNameAttribute>tns:userName</ra:displayNameAttribute>
+                            <ra:secondaryIdentifier>tns:userName</ra:secondaryIdentifier>
+                            <ra:namingAttribute>tns:userName</ra:namingAttribute>
+                            <ra:kind>account</ra:kind>
+                        </xsd:appinfo>
+                    </xsd:annotation>
+                    <xsd:sequence>
+                        <xsd:element minOccurs="1"
+                                     name="objectGUID"
+                                     type="xsd:string">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>objectGUID</a:displayName>
+                                    <a:displayOrder>110</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element minOccurs="1"
+                                     name="userName"
+                                     type="xsd:string">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Username</a:displayName>
+                                    <a:displayOrder>120</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element minOccurs="0"
+                                     name="description"
+                                     type="xsd:string">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Popis</a:displayName>
+                                    <a:displayOrder>130</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element minOccurs="1"
+                                     name="givenName"
+                                     type="xsd:string">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Jméno</a:displayName>
+                                    <a:displayOrder>130</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element minOccurs="1"
+                                     name="familyName"
+                                     type="xsd:string">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Příjmení</a:displayName>
+                                    <a:displayOrder>140</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="titleBefore"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Titul před</a:displayName>
+                                    <a:displayOrder>150</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="titleAfter"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Titul za</a:displayName>
+                                    <a:displayOrder>160</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="status"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Status</a:displayName>
+                                    <a:displayOrder>220</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="phoneNumber"
+                                     type="xsd:string"
+                                     minOccurs="0"
+                                     maxOccurs="unbounded">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Telefonní linka</a:displayName>
+                                    <a:displayOrder>250</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="mobilePhone"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Mobilní telefon</a:displayName>
+                                    <a:displayOrder>260</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="email"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Email</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="managerOu"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Nadřízený OU</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="managerWp"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Nadřízený</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="garant"
+                                     type="xsd:string"
+                                     minOccurs="0"
+                                     maxOccurs="unbounded">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Garant</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="function"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Funkce</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="position"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Pozice</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="ouPlacement"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Zařazení do organizační jednotky</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="wpPlacement"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Zařazení na pracovní místo</a:displayName>
+                                    <a:displayOrder>270</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="userType"
+                                     type="xsd:string"
+                                     minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:appinfo>
+                                    <a:displayName>Typ uživatele</a:displayName>
+                                    <a:displayOrder>220</a:displayOrder>
+                                </xsd:appinfo>
+                            </xsd:annotation>
+                        </xsd:element>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:schema>
+        </definition>
+    </schema>
+    <schemaHandling>
+        <objectType>
+            <kind>account</kind>
+            <intent>uzivatel</intent>
+            <displayName>Uživatel</displayName>
+            <default>true</default>
+            <objectClass>ri:user</objectClass>
+            <focus>
+                <type>UserType</type>
+            </focus>
+            <attribute>
+                <ref>ri:objectGUID</ref>
+                <description>Jedinečný identifikátor objektu (GUID)</description>
+                <outbound>
+                    <name>Jedinečný identifikátor</name>
+                    <strength>weak</strength>
+                    <source>
+                        <c:path>$focus/name</c:path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[return [name, midpoint.getSequenceCounter("a3bb8e3c-d4b4-4953-97f0-2756a29515de")]?.join('-')
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:userName</ref>
+                <description>Přihlašovací jméno uživatele</description>
+                <outbound>
+                    <name>Přihlašovací jméno</name>
+                    <source>
+                        <c:path>$focus/name</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:userType</ref>
+                <description>Typ uživatele (zaměstnanec, externista)</description>
+                <outbound>
+                    <name>Typ uživatele</name>
+                    <source>
+                        <path>$focus/extension/podTyp</path>
+                    </source>
+<!--                    <expression>-->
+<!--                        <script>-->
+<!--                            <code>-->
+<!--                                <![CDATA[-->
+<!--                                    if (focus) {-->
+<!--                                        archetypeOids = []-->
+
+<!--                                        focus?.getArchetypeRef()?.each { archetypeOids.add(it?.getOid()) }-->
+
+<!--                                        if (archetypeOids?.contains("90000001-8115-44e9-b05b-8982c33a6e2b")) {-->
+<!--                                            return 'zam'-->
+<!--                                        } else if (archetypeOids?.contains("90000004-1950-42b0-a2e8-3c2eb8a3a969")) {-->
+<!--                                            return 'ext'-->
+<!--                                        }-->
+<!--                                    }-->
+
+<!--                                    return null-->
+<!--                                
+]]>-->
+<!--                            </code>-->
+<!--                        </script>-->
+<!--                    </expression>-->
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:description</ref>
+                <description>Popis uživatele</description>
+                <outbound>
+                    <name>Popis</name>
+                    <source>
+                        <c:path>$focus/description</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:givenName</ref>
+                <description>Křestní jméno uživatele</description>
+                <outbound>
+                    <name>Křestní jméno</name>
+                    <source>
+                        <c:path>$focus/givenName</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:familyName</ref>
+                <description>Příjmení uživatele</description>
+                <outbound>
+                    <name>Příjmení</name>
+                    <source>
+                        <c:path>$focus/familyName</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:titleBefore</ref>
+                <description>Titul či akademická hodnost před jménem</description>
+                <outbound>
+                    <name>Titul před jménem</name>
+                    <source>
+                        <c:path>$focus/honorificPrefix</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:titleAfter</ref>
+                <description>Titul či akademická hodnost za jménem</description>
+                <outbound>
+                    <name>Titul za jménem</name>
+                    <source>
+                        <c:path>$focus/honorificSuffix</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:status</ref>
+                <description>Stav účtu (aktivní, deaktivní)</description>
+                <outbound>
+                    <name>Stav účtu</name>
+                    <source>
+                        <c:path>$focus/activation/administrativeStatus</c:path>
+                    </source>
+                    <source>
+                        <c:path>$focus/activation/effectiveStatus</c:path>
+                    </source>
+                    <expression>
+                        <c:script>
+                            <c:code>
+<![CDATA[return (administrativeStatus ?: effectiveStatus)
+]]>
+							</c:code>
+                        </c:script>
+                    </expression>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:phoneNumber</ref>
+                <description>Telefonní číslo pevné linky</description>
+                <outbound>
+                    <name>Pevná linka</name>
+                    <source>
+                        <c:path>$focus/extension/pevnaLinka</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:mobilePhone</ref>
+                <description>Mobilní telefonní číslo</description>
+                <outbound>
+                    <name>Mobilní telefon</name>
+                    <source>
+                        <c:path>$focus/telephoneNumber</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:email</ref>
+                <description>E-mailová adresa uživatele</description>
+                <outbound>
+                    <name>E-mailová adresa</name>
+                    <source>
+                        <c:path>$focus/emailAddress</c:path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:garant</ref>
+                <description>Garant uživatele (odpovědná osoba)</description>
+                <outbound>
+                    <name>Garant</name>
+                    <source>
+                        <c:path>$focus/extension/garantRef</c:path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+def garantNames = []
+
+for (def gr : garantRef) {
+    def garant = midpoint.resolveReference(gr)
+    garantNames.add(garant?.getName())
+}
+
+return garantNames?.join(", ")
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:managerWp</ref>
+                <description>Vedoucí pracovního místa</description>
+                <outbound>
+                    <name>Vedoucí pracovního místa</name>
+                    <source>
+                        <c:path>$focus/extension/ppvMainWorkPlaceRef</c:path>
+                    </source>
+
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+OrgType mainWorkPlace = midpoint.resolveReference(ppvMainWorkPlaceRef)
+ArrayList<UserType> managers = midpoint.getManagersOfOrg(mainWorkPlace?.oid)
+def managersNames = []
+
+for (def m : managers) {
+    managersNames.add(m?.getFullName())
+}
+
+def managersString = managersNames.join(", ")
+return managersString
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <condition>
+                        <script>
+                            <code>
+<![CDATA[mainWorkPlace = midpoint.resolveReference(ppvMainWorkPlaceRef)
+return (ppvMainWorkPlaceRef != null && mainWorkPlace != null)
+]]>
+                            </code>
+                        </script>
+                    </condition>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:managerOu</ref>
+                <description>Vedoucí organizační jednotky</description>
+                <outbound>
+                    <name>Vedoucí org. jednotky</name>
+                    <source>
+                        <c:path>$focus/extension/ppvMainOrgUnitRef</c:path>
+                    </source>
+
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+OrgType mainOrgUnit = midpoint.resolveReference(ppvMainOrgUnitRef)
+ArrayList<UserType> managers = midpoint.getManagersOfOrg(mainOrgUnit?.oid)
+def managersNames = []
+
+for (def m : managers) {
+    managersNames.add(m?.getFullName())
+}
+
+def managersString = managersNames.join(", ")
+return managersString
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <condition>
+                        <script>
+                            <code>
+<![CDATA[ppvMainOrgUnit = midpoint.resolveReference(ppvMainOrgUnitRef)
+return (ppvMainOrgUnitRef != null && ppvMainOrgUnit != null)
+]]>
+                            </code>
+                        </script>
+                    </condition>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:function</ref>
+                <description>Pracovní funkce uživatele</description>
+                <outbound>
+                    <name>Funkce</name>
+                    <source>
+                        <c:path>$focus/extension/ppvMainRef</c:path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (ppvMainRef) {
+    RoleType mainPpvRole = midpoint.resolveReference(ppvMainRef)
+    return mainPpvRole?.getDisplayName()
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <condition>
+                        <script>
+                            <code>
+<![CDATA[ppvMain = midpoint.resolveReference(ppvMainRef)
+return (ppvMainRef != null && ppvMain != null)
+]]>
+                            </code>
+                        </script>
+                    </condition>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:position</ref>
+                <description>Pracovní pozice</description>
+                <outbound>
+                    <name>Pozice</name>
+                    <source>
+                        <c:path>$focus/extension/ppvMainRef</c:path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (ppvMainRef) {
+    RoleType mainPpvRole = midpoint.resolveReference(ppvMainRef)
+    def positionDesc = basic.getExtensionPropertyValue(mainPpvRole, 'workPlaceDescription')
+    return positionDesc
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <condition>
+                        <script>
+                            <code>
+<![CDATA[ppvMain = midpoint.resolveReference(ppvMainRef)
+return (ppvMainRef != null && ppvMain != null)
+]]>
+                            </code>
+                        </script>
+                    </condition>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:wpPlacement</ref>
+                <description>Zařazení na pracovní místo</description>
+                <outbound>
+                    <name>Zařazení na pracovní místo</name>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (focus) {
+    INTERNAL_ARCHETYPE = '90000001-8115-44e9-b05b-8982c33a6e2b'
+    EXTERNAL_ARCHETYPE = '90000004-1950-42b0-a2e8-3c2eb8a3a969'
+
+    boolean isInternal = mzpUtils.execute("hasArchetype", ["object": focus, "archetypeOid": INTERNAL_ARCHETYPE])
+    boolean isExternal = mzpUtils.execute("hasArchetype", ["object": focus, "archetypeOid": EXTERNAL_ARCHETYPE])
+
+    if (isInternal) {
+        ObjectReferenceType ppvMainWorkPlaceRef = basic.getExtensionPropertyValue(focus, 'ppvMainWorkPlaceRef')
+        OrgType mainPpvWp = midpoint.resolveReference(ppvMainWorkPlaceRef)
+        return mainPpvWp?.getDisplayName()
+    } else if (isExternal) {
+        def organizationalPlacementWPDisplayNamesList = []
+        def allExternalOrgs = midpoint.getParentOrgs(user)
+        for (OrgType org in allExternalOrgs) {
+            if (org?.getArchetypeRef()?.getFirst()?.getOid()?.equals("1df87d68-d72e-4594-8831-b83a69ee2639")) {
+                organizationalPlacementWPDisplayNamesList.add(org?.getDisplayName()?.getOrig())
+            }
+        }
+
+        return organizationalPlacementWPDisplayNamesList?.join(", ")
+    }
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:ouPlacement</ref>
+                <description>Zařazení do organizační jednotky</description>
+                <outbound>
+                    <name>Zařazení do org. jednotky</name>
+                    <source>
+                        <path>$focus/extension/ppvMainOrgUnitRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (focus && ppvMainOrgUnitRef) {
+    OrgType mainPpvOu = midpoint.resolveReference(ppvMainOrgUnitRef)
+    return mainPpvOu?.getDisplayName()
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:equal>
+                                <q:path>name</q:path>
+                                <expression>
+                                    <path>$shadow/c:attributes/ri:userName</path>
+                                </expression>
+                            </q:equal>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <defaultSettings>
+                    <reconcile>true</reconcile>
+                </defaultSettings>
+                <reaction>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <link>
+                            <name>link</name>
+                        </link>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <deleteResourceObject>
+                            <name>delete-resource-object</name>
+                        </deleteResourceObject>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <deleteResourceObject>
+                            <name>delete-resource-object</name>
+                        </deleteResourceObject>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+    </schemaHandling>
+    <capabilities>
+        <configured
+                xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+            <cap:credentials>
+                <cap:enabled>false</cap:enabled>
+            </cap:credentials>
+        </configured>
+    </capabilities>
+    <consistency>
+        <connectorErrorCriticality>
+            <network>partial</network>
+            <schema>partial</schema>
+            <unsupported>partial</unsupported>
+        </connectorErrorCriticality>
+        <operationRetryMaxAttempts>0</operationRetryMaxAttempts>
+        <avoidDuplicateValues>true</avoidDuplicateValues>
+        <pendingOperationGracePeriod>PT15M</pendingOperationGracePeriod>
+        <deadShadowRetentionPeriod>PT0S</deadShadowRetentionPeriod>
+    </consistency>
+</resource>

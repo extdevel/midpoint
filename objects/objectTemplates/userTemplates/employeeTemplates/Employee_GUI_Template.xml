@@ -1,0 +1,502 @@
+<objectTemplate
+	xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+	xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+	xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+	xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+	xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+	oid="80000098-a233-41ae-a45e-3f4ff9beadc8">
+	<name>Pracovník: GUI šablona</name>
+	<description>GUI šablona pro zaměstnance – definuje viditelnost polí</description>
+	<documentation>Šablona nastavuje, která pole budou viditelná a editovatelná v uživatelském rozhraní pro zaměstnance.
+Obsahuje viditelná pole názvu, plného jména, osobního čísla a dalších zaměstnaneckých atributů.</documentation>
+
+	<item>
+		<ref>name</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole názvu zaměstnance – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>fullName</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole plného jména zaměstnance – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>givenName</ref>
+		<c:description>Pole prvního jména zaměstnance – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>familyName</ref>
+		<c:description>Pole příslušného jména zaměstnance – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>honorificPrefix</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole titulu před jménem – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>honorificSuffix</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole titulu za jménem – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>activation/administrativeStatus</ref>
+		<c:description>Pole administrativního stavu – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>activation/validFrom</ref>
+		<c:description>Pole platnosti od – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>activation/validTo</ref>
+		<c:description>Pole platnosti do – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/id</ref>
+		<c:description>Pole identifikátoru zaměstnance – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/country</ref>
+		<c:description>Pole země – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/countryCode</ref>
+		<c:description>Pole kódu země – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>personalNumber</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole osobního čísla (OSCIS) – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/ppvs</ref>
+		<c:description>Pole seznamu PPV – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/ppvMainRef</ref>
+		<c:description>Pole reference na hlavní PPV – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/ppvMainWorkPlaceRef</ref>
+		<c:description>Pole reference na hlavní pracoviště PPV – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/ppvMainOrgUnitRef</ref>
+		<c:description>Pole reference na hlavní org. jednotku PPV – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/roomNumber</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole čísla místnosti – lze číst i upravovat</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<modify>true</modify>
+				<add>true</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/accessCardNumber</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole čísla přístupu – lze číst i upravovat</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<modify>true</modify>
+				<add>true</add>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>telephoneNumber</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Mobilní telefon</c:displayName>
+		<c:help>Číslo mobilního telefonu musí obsahovat pouze číslice a nebo znak "+" na první pozici následovaný číslicemi. Příklady: 999888777, +420999888777, +42099888777, +4599887766.</c:help>
+		<c:displayOrder>6</c:displayOrder>
+		<c:description>Pole mobilního telefonu – lze číst i upravovat s validací</c:description>
+		<validation>
+			<server>
+				<expression>
+					<script>
+						<code><![CDATA[import com.evolveum.midpoint.schema.result.OperationResult
+import com.evolveum.midpoint.schema.result.OperationResultStatus
+
+
+if (!input || input ==~ "^\\d{6,}\$" || input ==~ "^(\\+\\d{6,})\$") return null
+
+def result = new OperationResult("Validate phone line")
+result.setMessage("Číslo mobilu je v nesprávném tvaru. Číslo musí obsahovat pouze číslice anebo znak '+' na první pozici následovaný číslicemi. Příklady: 999888777, +420999888777, +42099888777, +4599887766.")
+result.setStatus(OperationResultStatus.FATAL_ERROR)
+return result.createOperationResultType()
+]]></code>
+					</script>
+				</expression>
+			</server>
+		</validation>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/podTyp</ref>
+		<c:description>Pole podtypu zaměstnance – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>false</add>
+				<modify>false</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/pevnaLinka</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole pevné linky – lze číst i upravovat</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>true</add>
+				<modify>true</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/emailAliases</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole e-mailových aliasů – lze číst i upravovat</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>true</add>
+				<modify>true</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>preferredLanguage</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole preferovaného jazyka – lze číst i upravovat</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>true</add>
+				<modify>true</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/homeDirectory</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole domovské složky – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>false</add>
+				<modify>false</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/workforceID</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole ID pracovní síly – lze číst i upravovat</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<read>true</read>
+				<add>true</add>
+				<modify>true</modify>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>credentials/password/value</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole hesla – pouze pro čtení, bez možnosti změny</c:description>
+		<limitations>
+			<layer>presentation</layer>
+			<access>
+				<modify>false</modify>
+				<add>false</add>
+			</access>
+		</limitations>
+	</item>
+
+	<!-- ignorovane polozky -->
+	<item>
+		<ref>credentials/password/name</ref>
+		<c:description>Pole jména hesla – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>credentials/password/hint</ref>
+		<c:description>Pole nápovědy hesla – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>activation/lockoutStatus</ref>
+		<c:description>Pole stavu uzamčení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>activation/lockoutExpirationTimestamp</ref>
+		<c:description>Pole vypršení uzamčení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>documentation</ref>
+		<c:description>Pole dokumentace – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>costCenter</ref>
+		<c:description>Pole nákladového střediska – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>organizationalUnit</ref>
+		<c:description>Pole organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>nickName</ref>
+		<c:description>Pole přezdívky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>subtype</ref>
+		<c:description>Pole podtypu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>lifecycleState</ref>
+		<c:description>Pole stavu životního cyklu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>timezone</ref>
+		<c:description>Pole časového pásma – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>locale</ref>
+		<c:description>Pole lokalizace – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>tenantRef</ref>
+		<c:description>Pole reference na tenanta – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>indestructible</ref>
+		<c:description>Pole indestructible – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+</objectTemplate>

@@ -1,0 +1,12 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="70000097-4ce4-4ff6-ba53-c0a786bdb447">
+    <name>Role (všechny): Šablona</name>
+    <description>Šablona pro všechny role – základní transformace dat</description>
+    <documentation>Základní šablona pro správu a transformaci všech typů rolí v systému.</documentation>
+
+</objectTemplate>

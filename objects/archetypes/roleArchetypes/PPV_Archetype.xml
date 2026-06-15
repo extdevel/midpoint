@@ -1,0 +1,106 @@
+<archetype
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b">
+    <name>Archetyp MŽP: Pracovní poměr</name>
+    <description>Archetyp pracovního poměru</description>
+    <documentation>Archetyp pro pracovní poměry (PPV – pracovní poměr) ze systému EKLIS. Představuje vztah mezi pracovníkem a jeho pracovním poměrem, úkoly a pozicí.</documentation>
+
+    <archetypePolicy>
+        <objectTemplateRef oid="0c004d9e-e498-4fb6-b511-efe502a37eae" />
+        <assignmentHolderRelationApproach>closed</assignmentHolderRelationApproach>
+        <display>
+            <label>Pracovní poměr</label>
+            <pluralLabel>Pracovní poměry</pluralLabel>
+            <tooltip>Pracovní poměr</tooltip>
+            <icon>
+                <cssClass>fa fa-address-card</cssClass>
+                <color>RoyalBlue</color>
+            </icon>
+        </display>
+        <adminGuiConfiguration>
+            <objectDetails>
+                <type>RoleType</type>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>policyRuleAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>focusMappingsAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>serviceAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>focusMappingsInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>serviceInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>policyRuleInducements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>inducements</identifier>
+                    <panel>
+                        <identifier>inducedEntitlements</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+                </panel>
+                <panel>
+                    <identifier>activation</identifier>
+                    <display>
+                        <label>Platnost</label>
+                    </display>
+                    <displayOrder>16</displayOrder>
+                    <panelType>activation</panelType>
+                </panel>
+                <panel>
+                    <identifier>password</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusTriggers</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusCases</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+                <panel>
+                    <identifier>applicablePolicies</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+            </objectDetails>
+        </adminGuiConfiguration>
+    </archetypePolicy>
+</archetype>

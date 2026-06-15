@@ -1,0 +1,26 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="e1cfe2bd-2d92-4803-b445-3370819ebcec">
+    <name>Uživatelé: Pracovníci (deaktivovaní)</name>
+    <description>Kolekce deaktivovaných pracovníků</description>
+    <documentation>Kolekce deaktivovaných pracovníků (Employee Archetype se statusem disabled). Obsahuje vsechny pracovniky jejichž aktivace byla zakázána.</documentation>
+    <type>UserType</type>
+    <filter>
+        <q:and>
+            <q:ref>
+                <q:path>archetypeRef</q:path>
+                <q:value oid="90000001-8115-44e9-b05b-8982c33a6e2b"/>
+            </q:ref>
+            <q:equal>
+                <q:path>activation/effectiveStatus</q:path>
+                <q:value>disabled</q:value>
+            </q:equal>
+        </q:and>
+    </filter>
+</objectCollection>

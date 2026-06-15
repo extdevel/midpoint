@@ -1,0 +1,271 @@
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="6bd70a97-7fc0-4e57-9283-340e8bbf8af7">
+    <name>AUTH-R: Běžný uživatel</name>
+    <displayName>AUTH-R: Běžný uživatel</displayName>
+    <description>Autorizační role pro běžné uživatele</description>
+    <documentation>Členové role Běžný uživatel mohou: Prohlížet svůj profil</documentation>
+    <indestructible>true</indestructible>
+
+    <parentOrgRef oid="$(midpoint.kr.ou.authRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.authRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.authRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+    </roleMembershipRef>
+
+    <assignment>
+        <targetRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                   relation="org:default"
+                   type="c:ArchetypeType"/>
+    </assignment>
+
+    <archetypeRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                  relation="org:default"
+                  type="c:ArchetypeType"/>
+
+    <authorization>
+        <name>gui-self-service-access</name>
+        <description>
+            Povolí přístup k operacím samoobsluhy v grafickém rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#selfProfile</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#selfDashboard</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#selfAssignments</action>
+    </authorization>
+    <authorization>
+        <name>self-read</name>
+        <description>
+            Povolí čtení všech vlastností objektu "já". Tj. každý přihlášený uživatel může číst objekt reprezentující jeho vlastní identitu.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <special>self</special>
+        </object>
+    </authorization>
+    <authorization>
+        <name>self-shadow-read</name>
+        <description>
+            Povolí čtení všech vlastností všech stínů náležejících objektu "já". Tj. každý přihlášený uživatel může číst všechny své účty.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>ShadowType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+    </authorization>
+    <authorization>
+        <name>self-persona-read</name>
+        <description>
+            Povolí čtení všech osob přihlášeného uživatele.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>UserType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+    </authorization>
+    <authorization>
+        <name>read-requestable-roles</name>
+        <description>
+            Povolí čtení požadavatelných rolí. To umožňuje vyhledávání požadavatelných rolí v uživatelském rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>RoleType</type>
+            <filter>
+                <q:text>requestable = true</q:text>
+            </filter>
+        </object>
+    </authorization>
+    <authorization>
+        <name>requestable-role-details</name>
+        <description>
+            Povolí zobrazení podrobností požadavatelných rolí v uživatelském rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roleDetails</action>
+    </authorization>
+    <authorization>
+        <name>assign-requestable-roles</name>
+        <description>
+            Povolí přiřazení požadavatelných rolí. To umožňuje požádat si role prostřednictvím procesu žádosti a schválení. Požadavatelné role budou v dialogu žádosti o roli zobrazeny ve výchozím nastavení. Upozorňujeme, že role také potřebují definici schválení, aby prošly procesem schválení. V opačném případě budou přiřazeny automaticky bez jakéhokoliv schválení.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#assign</action>
+        <phase>request</phase>
+        <object>
+            <special>self</special>
+        </object>
+        <target>
+            <type>RoleType</type>
+            <filter>
+                <q:text>requestable = true</q:text>
+            </filter>
+        </target>
+        <relation>org:default</relation>
+    </authorization>
+    <authorization>
+        <name>self-execution-modify</name>
+        <description>
+            Autorizace umožňující samo-modifikaci některých vlastností, ale pouze ve fázi spuštění. Skutečné omezení těchto operací se provádí v Request fázi. Např. modifikace přiřazení je řízena v Request fázi pomocí autorizace #assign.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <phase>execution</phase>
+        <object>
+            <special>self</special>
+        </object>
+        <item>credentials</item>
+        <item>assignment</item>
+    </authorization>
+    <authorization>
+        <name>self-shadow-execution-add-modify-delete</name>
+        <description>
+            Autorizace umožňující samo-modifikaci účtů uživatele, ale pouze ve fázi spuštění. Skutečné omezení těchto operací se provádí v Request fázi.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#delete</action>
+        <phase>execution</phase>
+        <object>
+            <type>ShadowType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>assignment-target-get</name>
+        <description>
+            Autorizace umožňující čtení všech objektů, které jsou možnými cíli přiřazení. Chceme zobrazit cíle v oknech výběru. Upozorňujeme, že tato autorizace může být příliš rozsáhlá pro produkční použití. Normálně by měla být omezena pouze na vybrané vlastnosti, jako je název a popis.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+        <object>
+            <type>OrgType</type>
+        </object>
+        <object>
+            <type>ResourceType</type>
+        </object>
+        <object>
+            <type>RoleType</type>
+        </object>
+        <object>
+            <type>ServiceType</type>
+        </object>
+        <object>
+            <type>UserType</type>
+        </object>
+    </authorization>
+    <authorization>
+        <name>operational-objects-get</name>
+        <description>
+            Autorizace umožňující čtení všech objektů, které lze použít pro (nejen) přizpůsobení grafického rozhraní. Např. mohou existovat vyhledávací tabulky používané pro atributy, definované vlastní typy formulářů atd.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#get</action>
+        <object>
+            <type>LookupTableType</type>
+        </object>
+    </authorization>
+    <authorization>
+        <name>assignment-target-read-case</name>
+        <description>
+            Autorizace umožňující čtení stavu schválení případů. Toto se používá k zobrazení požadavků koncovým uživatelům, zejména v poli "Moje požadavky" na řídicím panelu uživatele.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>CaseType</type>
+            <requester>
+                <special>self</special>
+            </requester>
+        </object>
+    </authorization>
+    <authorization>
+        <name>self-owned-task-read</name>
+        <description>
+            Autorizace umožňující zobrazení všech úkolů vlastněných aktuálně přihlášeným uživatelem.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>TaskType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+    </authorization>
+    <adminGuiConfiguration>
+        <feedbackMessagesHook>
+            <stackTraceVisibility>hidden</stackTraceVisibility>
+        </feedbackMessagesHook>
+        <homePage>
+            <type>UserType</type>
+            <widget>
+                <identifier>myWorkItems</identifier>
+                <visibility>vacant</visibility>
+            </widget>
+            <widget>
+                <identifier>myHistory</identifier>
+                <visibility>vacant</visibility>
+            </widget>
+            <widget>
+                <identifier>listUsersWidget</identifier>
+                <visibility>vacant</visibility>
+            </widget>
+            <widget>
+                <identifier>listResourcesWidget</identifier>
+                <visibility>vacant</visibility>
+            </widget>
+            <widget>
+                <identifier>myRequests</identifier>
+                <visibility>vacant</visibility>
+            </widget>
+            <widget>
+                <identifier>credentialsWidget</identifier>
+                <visibility>vacant</visibility>
+            </widget>
+            <widget>
+                <identifier>myAccesses</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>myAccounts</identifier>
+                <visibility>visible</visibility>
+            </widget>
+        </homePage>
+        <selfProfilePage>
+            <type>UserType</type>
+            <panel>
+                <identifier>assignments</identifier>
+                <visibility>visible</visibility>
+            </panel>
+            <panel>
+                <identifier>history</identifier>
+                <visibility>hidden</visibility>
+            </panel>
+            <panel>
+                <identifier>credentials</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>activation</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+        </selfProfilePage>
+    </adminGuiConfiguration>
+</role>

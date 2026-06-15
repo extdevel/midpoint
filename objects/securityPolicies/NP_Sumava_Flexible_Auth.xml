@@ -1,0 +1,148 @@
+<securityPolicy
+        xmlns='http://midpoint.evolveum.com/xml/ns/public/common/common-3'
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="9fadf51e-fe9c-4291-a66f-e44bdfa56e37">
+    <name>NP Šumava Flexible Auth</name>
+    <description>Politika zabezpečení pro flexibilní autentizaci NP Šumava</description>
+    <documentation>Konfiguruje autentizační moduly (loginForm, httpBasic, LDAP) a autentizační sekvence pro různé skupiny uživatelů (pracovníci, externisté, administrátoři). Spravuje zabezpečení hesel s politikou zamčení účtu a validací hesla. Obsahuje kanály pro webové přihlašování, REST API a actuator zdravotní průzkumy.</documentation>
+    <authentication>
+        <modules>
+            <loginForm>
+                <name>internalLoginForm</name>
+                <description>Login pro zaměstnance a pracovníky DPČ/DPP</description>
+            </loginForm>
+            <httpBasic>
+                <name>internalBasic</name>
+                <description>Interní autentizace pomocí uživatelského jména a hesla, protokol HTTP Basic Auth</description>
+            </httpBasic>
+            <ldap>
+                <identifier>eDirectory</identifier>
+                <name>eDirectory</name>
+                <host>ldaps://$(resource.eDir.host):$(resource.eDir.port)/$(resource.eDir.baseContext)</host>
+                <userDn>$(resource.eDir.user)</userDn>
+                <userPassword>
+                    <t:encryptedData>
+                        <t:encryptionMethod>
+                            <t:algorithm>http://www.w3.org/2001/04/xmlenc#aes256-cbc</t:algorithm>
+                        </t:encryptionMethod>
+                        <t:keyInfo>
+                            <t:keyName>$(midpoint.password.keyInfo.keyName)</t:keyName>
+                        </t:keyInfo>
+                        <t:cipherData>
+                            <t:cipherValue>$(resource.eDir.password.cipherValue)</t:cipherValue>
+                        </t:cipherData>
+                    </t:encryptedData>
+                </userPassword>
+<!--
+                <dnPattern>uid={0},ou=users,o=npsumava</dnPattern>
+-->
+                <search>
+                    <pattern>(uid={0})</pattern>
+                    <namingAttr>uid</namingAttr>
+                    <subtree>true</subtree>
+                </search>
+            </ldap>
+        </modules>
+        <sequence>
+            <identifier>default</identifier>
+            <name>Pracovníci NP Šumava</name>
+            <channel>
+                <channelId>http://midpoint.evolveum.com/xml/ns/public/common/channels-3#user</channelId>
+                <default>true</default>
+                <urlSuffix>default</urlSuffix>
+            </channel>
+            <requireAssignmentTarget oid="90000001-8115-44e9-b05b-8982c33a6e2b"
+                                     relation="org:default"
+                                     type="c:ArchetypeType"/>
+            <module>
+                <identifier>eDirectory</identifier>
+                <name>eDirectory</name>
+                <order>10</order>
+                <necessity>sufficient</necessity>
+            </module>
+        </sequence>
+        <sequence>
+            <identifier>external</identifier>
+            <name>Externí pracovníci NP Šumava</name>
+            <channel>
+                <channelId>http://midpoint.evolveum.com/xml/ns/public/common/channels-3#user</channelId>
+                <default>false</default>
+                <urlSuffix>external</urlSuffix>
+            </channel>
+            <requireAssignmentTarget oid="90000004-1950-42b0-a2e8-3c2eb8a3a969"
+                                     relation="org:default"
+                                     type="c:ArchetypeType"/>
+            <module>
+                <identifier>eDirectory</identifier>
+                <name>eDirectory</name>
+                <order>10</order>
+                <necessity>sufficient</necessity>
+            </module>
+        </sequence>
+        <sequence>
+            <identifier>emergency</identifier>
+            <name>Administrátoři IdM</name>
+            <channel>
+                <channelId>http://midpoint.evolveum.com/xml/ns/public/common/channels-3#user</channelId>
+                <default>false</default>
+                <urlSuffix>emergency</urlSuffix>
+            </channel>
+            <requireAssignmentTarget oid="00000000-0000-0000-0000-000000000004"
+                                     relation="org:default"
+                                     type="c:RoleType"/>
+            <module>
+                <name>internalLoginForm</name>
+                <order>100</order>
+                <necessity>sufficient</necessity>
+            </module>
+        </sequence>
+        <sequence>
+            <name>rest</name>
+            <channel>
+                <channelId>http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest</channelId>
+                <default>true</default>
+                <urlSuffix>rest-default</urlSuffix>
+            </channel>
+            <module>
+                <name>internalBasic</name>
+                <order>10</order>
+                <necessity>sufficient</necessity>
+            </module>
+        </sequence>
+        <sequence>
+            <identifier>actuator</identifier>
+            <description>
+                Authentication sequence for actuator.
+            </description>
+            <channel>
+                <channelId>http://midpoint.evolveum.com/xml/ns/public/common/channels-3#actuator</channelId>
+                <default>true</default>
+                <urlSuffix>actuator-default</urlSuffix>
+            </channel>
+            <module>
+                <identifier>internalBasic</identifier>
+                <order>10</order>
+                <necessity>sufficient</necessity>
+            </module>
+        </sequence>
+        <ignoredLocalPath>/actuator</ignoredLocalPath>
+        <ignoredLocalPath>/actuator/health</ignoredLocalPath>
+    </authentication>
+    <credentials>
+        <password>
+            <lockoutMaxFailedAttempts>5</lockoutMaxFailedAttempts>
+            <lockoutFailedAttemptsDuration>PT3M</lockoutFailedAttemptsDuration>
+            <lockoutDuration>PT15M</lockoutDuration>
+            <passwordChangeSecurity>none</passwordChangeSecurity>
+            <valuePolicyRef oid="56895ab2-0f4a-4164-a808-b7726de72467"
+                            relation="org:default"
+                            type="ValuePolicyType"/>
+        </password>
+    </credentials>
+</securityPolicy>

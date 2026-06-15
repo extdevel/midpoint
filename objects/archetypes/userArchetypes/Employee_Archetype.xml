@@ -1,0 +1,1377 @@
+<archetype
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="90000001-8115-44e9-b05b-8982c33a6e2b">
+    <name>Archetyp MŽP: Pracovník</name>
+    <description>Archetyp pracovníka</description>
+    <documentation>Archetyp pro pracovníky (interní zaměstnance). Definuje vlastnosti, šablony objektu a chování pro interní uživatele v systému.</documentation>
+
+    <archetypePolicy>
+        <objectTemplateRef oid="80000099-68ae-48ed-ac48-1ef504786ea2" />
+        <assignmentHolderRelationApproach>closed</assignmentHolderRelationApproach>
+        <display>
+            <label>Pracovník</label>
+            <pluralLabel>Pracovníci</pluralLabel>
+            <tooltip>Pracovník</tooltip>
+            <icon>
+                <cssClass>fa fa-user</cssClass>
+                <color>SeaGreen</color>
+            </icon>
+        </display>
+        <adminGuiConfiguration>
+            <objectDetails>
+                <type>UserType</type>
+                <panel>
+                    <identifier>basic</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>igaAccesses</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>personas</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusTriggers</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>focusCases</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>userDelegations</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>delegatedToMe</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>history</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>password</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>applications</identifier>
+                    <visibility>vacant</visibility>
+                </panel>
+                <panel>
+                    <identifier>personal-info-panel</identifier>
+                    <display>
+                        <label>Osobní údaje</label>
+                        <icon>
+                            <cssClass>fa fa-address-card</cssClass>
+                        </icon>
+                    </display>
+                    <displayOrder>1</displayOrder>
+                    <panelType>formPanel</panelType>
+                    <visibility>automatic</visibility>
+                    <container>
+                        <identifier>personal-info</identifier>
+                        <display>
+                            <label>Osobní údaje</label>
+                            <icon>
+                                <cssClass>fa fa-address-card</cssClass>
+                            </icon>
+                        </display>
+                        <item>
+                            <path>name</path>
+                        </item>
+                        <item>
+                            <path>fullName</path>
+                        </item>
+                        <item>
+                            <path>givenName</path>
+                        </item>
+                        <item>
+                            <path>familyName</path>
+                        </item>
+                        <item>
+                            <path>honorificPrefix</path>
+                        </item>
+                        <item>
+                            <path>honorificSuffix</path>
+                        </item>
+                        <item>
+                            <path>personalNumber</path>
+                        </item>
+                        <item>
+                            <path>extension/id</path>
+                        </item>
+                    </container>
+                </panel>
+                <panel>
+                    <identifier>address-info-panel</identifier>
+                    <visibility>automatic</visibility>
+                    <display>
+                        <label>Adresní údaje</label>
+                        <icon>
+                            <cssClass>fa fa-address-book</cssClass>
+                        </icon>
+                    </display>
+                    <displayOrder>2</displayOrder>
+                    <panelType>formPanel</panelType>
+                    <container>
+                        <identifier>address-info</identifier>
+                        <display>
+                            <label>Adresní údaje</label>
+                        </display>
+                        <item>
+                            <path>extension/country</path>
+                        </item>
+                        <item>
+                            <path>extension/countryCode</path>
+                        </item>
+                    </container>
+                </panel>
+                <panel>
+                    <identifier>ppv-info-panel</identifier>
+                    <display>
+                        <label>Pracovní vztah</label>
+                        <icon>
+                            <cssClass>fa fa-handshake</cssClass>
+                        </icon>
+                    </display>
+                    <displayOrder>3</displayOrder>
+                    <visibility>automatic</visibility>
+                    <panelType>formPanel</panelType>
+                    <container>
+                        <identifier>ppv-info</identifier>
+                        <display>
+                            <label>Údaje o hlavním pracovním poměru</label>
+                        </display>
+                        <item>
+                            <path>extension/ppvMainRef</path>
+                        </item>
+                        <item>
+                            <path>extension/ppvMainWorkPlaceRef</path>
+                        </item>
+                        <item>
+                            <path>extension/ppvMainOrgUnitRef</path>
+                        </item>
+                    </container>
+                </panel>
+                <panel>
+                    <identifier>manual-info-panel</identifier>
+                    <display>
+                        <label>Ručně vyplňované položky</label>
+                        <icon>
+                            <cssClass>fa fa-folder-tree</cssClass>
+                        </icon>
+                    </display>
+                    <displayOrder>4</displayOrder>
+                    <visibility>automatic</visibility>
+                    <panelType>formPanel</panelType>
+                    <container>
+                        <identifier>edir-info</identifier>
+                        <display>
+                            <label>Ručně vyplňované položky pro systém eDirectory</label>
+                        </display>
+                        <item>
+                            <path>extension/homeDirectory</path>
+                        </item>
+                        <item>
+                            <path>extension/roomNumber</path>
+                        </item>
+                        <item>
+                            <path>extension/accessCardNumber</path>
+                        </item>
+                        <item>
+                            <path>extension/pevnaLinka</path>
+                        </item>
+                        <item>
+                            <path>telephoneNumber</path>
+                        </item>
+                        <item>
+                            <path>extension/emailAliases</path>
+                        </item>
+                        <item>
+                            <path>preferredLanguage</path>
+                        </item>
+                        <item>
+                            <path>extension/workforceID</path>
+                        </item>
+                    </container>
+                </panel>
+                <panel>
+                    <identifier>password-int-panel</identifier>
+                    <display>
+                        <label>Heslo do interních systémů</label>
+                        <icon>
+                            <cssClass>fa fa-key</cssClass>
+                        </icon>
+                    </display>
+                    <panelType>formPanel</panelType>
+                    <displayOrder>3</displayOrder>
+                    <visibility>automatic</visibility>
+                    <container>
+                        <identifier>password-int</identifier>
+                        <display>
+                            <label>Změna hesla do interních systémů MŽP</label>
+                        </display>
+                        <item>
+                            <path>credentials/password/value</path>
+                        </item>
+                    </container>
+                </panel>
+                <panel>
+                    <identifier>assignments</identifier>
+                    <panel>
+                        <identifier>serviceAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+
+                    <panel>
+                        <identifier>orgAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+
+                    <panel>
+                        <identifier>constructionAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+
+                    <panel>
+                        <identifier>roleAssignments</identifier>
+                        <visibility>hidden</visibility>
+                    </panel>
+
+                    <panel>
+                        <identifier>ppv-assignments</identifier>
+                        <displayOrder>0</displayOrder>
+                        <display>
+                            <label>Pracovněprávní vztahy</label>
+                            <icon>
+                                <cssClass>fa fa-address-card</cssClass>
+                            </icon>
+                        </display>
+                        <panelType>roleAssignments</panelType>
+                        <listView>
+                            <identifier>ppv-assignments-view</identifier>
+                            <type>c:AssignmentType</type>
+                            <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+
+                            <column>
+                                <name>displayNameColumn</name>
+                                <display>
+                                    <label>Název</label>
+                                </display>
+                                <path>targetRef/@/displayName</path>
+                                <sortProperty>targetRef/@/displayName</sortProperty>
+                            </column>
+                            <column>
+                                <name>oscisColumn</name>
+                                <display>
+                                    <label>OSCIS (osobní číslo)</label>
+                                </display>
+                                <path>targetRef</path>
+                                <previousColumn>displayNameColumn</previousColumn>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def oscis = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'employmentCode'))
+
+    return oscis ?: "Neuvedeno"
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>x18Column</name>
+                                <display>
+                                    <label>X18 (ID poměru)</label>
+                                </display>
+                                <path>targetRef</path>
+                                <previousColumn>oscisColumn</previousColumn>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def x18 = assignedObject?.identifier
+
+    return x18 ?: "Neuvedeno"
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>p18Column</name>
+                                <display>
+                                    <label>P18 (ID účtu)</label>
+                                </display>
+                                <path>targetRef</path>
+                                <previousColumn>x18Column</previousColumn>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def p18 = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'personIdentifier'))
+
+    return p18 ?: "Neuvedeno"
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>isPrimaryEmploymentColumn</name>
+                                <display>
+                                    <label>Je hlavní poměr?</label>
+                                </display>
+                                <path>targetRef</path>
+                                <previousColumn>p18Column</previousColumn>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def isPrimaryEmployment = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'isPrimaryEmployment'))?.toString()
+
+    return isPrimaryEmployment?.equals("true") ? "Pravda" : "Nepravda"
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <column>
+                                <name>isManagerColumn</name>
+                                <display>
+                                    <label>Je vedoucí?</label>
+                                </display>
+                                <path>targetRef</path>
+                                <previousColumn>isPrimaryEmploymentColumn</previousColumn>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def isManager = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'isManager'))?.toString()
+    log.info("DEBUG isManager = " + isManager + "; assignedObject.name = " + assignedObject?.name?.toString())
+    return isManager?.equals("true") ? "Pravda" : "Nepravda"
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <collection>
+                                <filter>
+                                    <q:text>targetRef/@/archetypeRef matches (oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b")</q:text>
+                                </filter>
+                            </collection>
+                        </listView>
+                    </panel>
+                    <panel>
+                        <identifier>ou-assignments</identifier>
+                        <displayOrder>1</displayOrder>
+                        <display>
+                            <label>Organizační jednotky</label>
+                            <icon>
+                                <cssClass>fa fa-building</cssClass>
+                            </icon>
+                        </display>
+                        <panelType>orgAssignments</panelType>
+                        <listView>
+                            <identifier>ou-assignments-view</identifier>
+                            <type>c:AssignmentType</type>
+                            <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+
+                            <column>
+                                <name>displayNameColumn</name>
+                                <display>
+                                    <label>Název</label>
+                                </display>
+                                <path>targetRef/@/displayName</path>
+                                <sortProperty>targetRef/@/displayName</sortProperty>
+                            </column>
+                            <column>
+                                <name>relationColumn</name>
+                                <display>
+                                    <label>Vztah</label>
+                                </display>
+                                <path>targetRef</path>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+return mzpUtils.execute('getRelationCsName', [relation: input?.relation])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                                <previousColumn>displayNameColumn</previousColumn>
+                            </column>
+                            <column>
+                                <name>activationColumn</name>
+                                <path>activation</path>
+                                <previousColumn>relationColumn</previousColumn>
+                                <display>
+                                    <label>Platnost přiřazení</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>descriptionColumn</name>
+                                <path>targetRef</path>
+                                <previousColumn>activationColumn</previousColumn>
+                                <display>
+                                    <label>Popis</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <collection>
+                                <filter>
+                                    <q:text>targetRef/@/archetypeRef matches (oid="4b6220ba-ebf5-42b7-9d77-d30159f7cdbe")</q:text>
+                                </filter>
+                            </collection>
+                        </listView>
+                    </panel>
+                    <panel>
+                        <identifier>wp-assignments</identifier>
+                        <displayOrder>2</displayOrder>
+                        <display>
+                            <label>Pracovní místa</label>
+                            <icon>
+                                <cssClass>fa fa-briefcase</cssClass>
+                            </icon>
+                        </display>
+                        <panelType>orgAssignments</panelType>
+                        <listView>
+                            <identifier>wp-assignments-view</identifier>
+                            <type>c:AssignmentType</type>
+                            <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+                            <column>
+                                <name>displayNameColumn</name>
+                                <display>
+                                    <label>Název</label>
+                                </display>
+                                <path>targetRef/@/displayName</path>
+                                <sortProperty>targetRef/@/displayName</sortProperty>
+                            </column>
+                            <column>
+                                <name>relationColumn</name>
+                                <display>
+                                    <label>Vztah</label>
+                                </display>
+                                <path>targetRef</path>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+return mzpUtils.execute('getRelationCsName', [relation: input?.relation])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                                <previousColumn>displayNameColumn</previousColumn>
+                            </column>
+                            <column>
+                                <name>activationColumn</name>
+                                <path>activation</path>
+                                <previousColumn>relationColumn</previousColumn>
+                                <display>
+                                    <label>Platnost přiřazení</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>descriptionColumn</name>
+                                <path>targetRef</path>
+                                <previousColumn>activationColumn</previousColumn>
+                                <display>
+                                    <label>Popis</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <collection>
+                                <filter>
+                                    <q:text>targetRef/@/archetypeRef matches (oid="1df87d68-d72e-4594-8831-b83a69ee2639")</q:text>
+                                </filter>
+                            </collection>
+                        </listView>
+                    </panel>
+
+                    <panel>
+                        <identifier>idm-role-assignments</identifier>
+                        <displayOrder>3</displayOrder>
+                        <display>
+                            <label>IdM role</label>
+                            <icon>
+                                <cssClass>fa fa-university</cssClass>
+                            </icon>
+                        </display>
+                        <panelType>roleAssignments</panelType>
+                        <listView>
+                            <identifier>idm-role-assignments-view</identifier>
+                            <type>c:AssignmentType</type>
+                            <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+                            <column>
+                                <name>displayNameColumn</name>
+                                <display>
+                                    <label>Název</label>
+                                </display>
+                                <path>targetRef/@/displayName</path>
+                                <sortProperty>targetRef/@/displayName</sortProperty>
+                            </column>
+                            <column>
+                                <name>activationColumn</name>
+                                <path>activation</path>
+                                <previousColumn>displayNameColumn</previousColumn>
+                                <display>
+                                    <label>Platnost přiřazení</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>descriptionColumn</name>
+                                <path>targetRef</path>
+                                <previousColumn>activationColumn</previousColumn>
+                                <display>
+                                    <label>Popis</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <collection>
+                                <filter>
+                                    <q:text>targetRef/@/archetypeRef matches (oid="98100002-9d08-40e1-aaa2-508673b1e4dd")</q:text>
+                                </filter>
+                            </collection>
+                        </listView>
+                    </panel>
+                    <panel>
+                        <identifier>login-role-assignments</identifier>
+                        <displayOrder>4</displayOrder>
+                        <display>
+                            <label>Login role</label>
+                            <icon>
+                                <cssClass>fa fa-plug</cssClass>
+                            </icon>
+                        </display>
+                        <panelType>roleAssignments</panelType>
+                        <listView>
+                            <identifier>login-role-assignments-view</identifier>
+                            <type>c:AssignmentType</type>
+                            <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+                            <column>
+                                <name>displayNameColumn</name>
+                                <display>
+                                    <label>Název</label>
+                                </display>
+                                <path>targetRef/@/displayName</path>
+                                <sortProperty>targetRef/@/displayName</sortProperty>
+                            </column>
+                            <column>
+                                <name>activationColumn</name>
+                                <path>activation</path>
+                                <previousColumn>displayNameColumn</previousColumn>
+                                <display>
+                                    <label>Platnost přiřazení</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>descriptionColumn</name>
+                                <path>targetRef</path>
+                                <previousColumn>activationColumn</previousColumn>
+                                <display>
+                                    <label>Popis</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <collection>
+                                <filter>
+                                    <q:text>targetRef/@/archetypeRef matches (oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c")</q:text>
+                                </filter>
+                            </collection>
+                        </listView>
+                    </panel>
+                    <panel>
+                        <identifier>app-role-assignments</identifier>
+                        <displayOrder>5</displayOrder>
+                        <display>
+                            <label>Aplikační role</label>
+                            <icon>
+                                <cssClass>fa fa-sitemap</cssClass>
+                            </icon>
+                        </display>
+                        <panelType>roleAssignments</panelType>
+                        <listView>
+                            <identifier>app-role-assignments-view</identifier>
+                            <type>c:AssignmentType</type>
+                            <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+                            <column>
+                                <name>displayNameColumn</name>
+                                <display>
+                                    <label>Název</label>
+                                </display>
+                                <path>targetRef/@/displayName</path>
+                                <sortProperty>targetRef/@/displayName</sortProperty>
+                            </column>
+                            <column>
+                                <name>activationColumn</name>
+                                <path>activation</path>
+                                <previousColumn>displayNameColumn</previousColumn>
+                                <display>
+                                    <label>Platnost přiřazení</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+                            <column>
+                                <name>descriptionColumn</name>
+                                <path>targetRef</path>
+                                <previousColumn>activationColumn</previousColumn>
+                                <display>
+                                    <label>Popis</label>
+                                </display>
+                                <export>
+                                    <expression>
+                                        <script>
+                                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                        </script>
+                                    </expression>
+                                </export>
+                            </column>
+
+                            <collection>
+                                <filter>
+                                    <q:text>targetRef/@/archetypeRef matches (oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0")</q:text>
+                                </filter>
+                            </collection>
+                        </listView>
+                    </panel>
+                </panel>
+            </objectDetails>
+        </adminGuiConfiguration>
+    </archetypePolicy>
+    <adminGuiConfiguration>
+        <selfProfilePage>
+            <type>UserType</type>
+            <panel>
+                <identifier>personal-info-panel</identifier>
+                <display>
+                    <label>Osobní údaje</label>
+                    <icon>
+                        <cssClass>fa fa-address-card</cssClass>
+                    </icon>
+                </display>
+                <displayOrder>0</displayOrder>
+                <panelType>formPanel</panelType>
+                <visibility>automatic</visibility>
+                <container>
+                    <identifier>personal-info</identifier>
+                    <display>
+                        <label>Osobní údaje</label>
+                        <icon>
+                            <cssClass>fa fa-address-card</cssClass>
+                        </icon>
+                    </display>
+                    <item>
+                        <path>name</path>
+                    </item>
+                    <item>
+                        <path>fullName</path>
+                    </item>
+                    <item>
+                        <path>givenName</path>
+                    </item>
+                    <item>
+                        <path>familyName</path>
+                    </item>
+                    <item>
+                        <path>honorificPrefix</path>
+                    </item>
+                    <item>
+                        <path>honorificSuffix</path>
+                    </item>
+                    <item>
+                        <path>personalNumber</path>
+                    </item>
+                    <item>
+                        <path>extension/id</path>
+                    </item>
+                </container>
+            </panel>
+            <panel>
+                <identifier>address-info-panel</identifier>
+                <visibility>automatic</visibility>
+                <display>
+                    <label>Adresní údaje</label>
+                    <icon>
+                        <cssClass>fa fa-address-book</cssClass>
+                    </icon>
+                </display>
+                <displayOrder>1</displayOrder>
+                <panelType>formPanel</panelType>
+                <container>
+                    <identifier>address-info</identifier>
+                    <display>
+                        <label>Adresní údaje</label>
+                    </display>
+                    <item>
+                        <path>extension/country</path>
+                    </item>
+                    <item>
+                        <path>extension/countryCode</path>
+                    </item>
+                </container>
+            </panel>
+            <panel>
+                <identifier>ppv-info-panel</identifier>
+                <display>
+                    <label>Pracovní vztah</label>
+                    <icon>
+                        <cssClass>fa fa-handshake</cssClass>
+                    </icon>
+                </display>
+                <displayOrder>2</displayOrder>
+                <panelType>formPanel</panelType>
+                <visibility>automatic</visibility>
+                <container>
+                    <identifier>ppv-info</identifier>
+                    <display>
+                        <label>Pracovní vztah</label>
+                    </display>
+                </container>
+            </panel>
+            <panel>
+                <identifier>manual-info-panel</identifier>
+                <display>
+                    <label>Ručně vyplňované položky</label>
+                    <icon>
+                        <cssClass>fa fa-folder-tree</cssClass>
+                    </icon>
+                </display>
+                <displayOrder>4</displayOrder>
+                <visibility>automatic</visibility>
+                <panelType>formPanel</panelType>
+                <container>
+                    <identifier>edir-info</identifier>
+                    <display>
+                        <label>Ručně vyplňované položky pro systém eDirectory</label>
+                    </display>
+                    <item>
+                        <path>extension/homeDirectory</path>
+                    </item>
+                    <item>
+                        <path>extension/roomNumber</path>
+                    </item>
+                    <item>
+                        <path>extension/accessCardNumber</path>
+                    </item>
+                    <item>
+                        <path>extension/pevnaLinka</path>
+                    </item>
+                    <item>
+                        <path>telephoneNumber</path>
+                    </item>
+                    <item>
+                        <path>extension/emailAliases</path>
+                    </item>
+                    <item>
+                        <path>preferredLanguage</path>
+                    </item>
+                    <item>
+                        <path>extension/workforceID</path>
+                    </item>
+                </container>
+            </panel>
+            <panel>
+                <identifier>password-int-panel</identifier>
+                <display>
+                    <label>Heslo do interních systémů</label>
+                    <icon>
+                        <cssClass>fa fa-key</cssClass>
+                    </icon>
+                </display>
+                <panelType>formPanel</panelType>
+                <displayOrder>3</displayOrder>
+                <visibility>automatic</visibility>
+                <container>
+                    <identifier>password-int</identifier>
+                    <display>
+                        <label>Změna hesla do interních systémů MŽP</label>
+                    </display>
+                    <item>
+                        <path>credentials/password/value</path>
+                    </item>
+                </container>
+            </panel>
+            <panel>
+                <identifier>assignments</identifier>
+                <panel>
+                    <identifier>serviceAssignments</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+
+                <panel>
+                    <identifier>orgAssignments</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+
+                <panel>
+                    <identifier>constructionAssignments</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+
+                <panel>
+                    <identifier>roleAssignments</identifier>
+                    <visibility>hidden</visibility>
+                </panel>
+
+                <panel>
+                    <identifier>ppv-assignments</identifier>
+                    <displayOrder>0</displayOrder>
+                    <display>
+                        <label>Pracovněprávní vztahy</label>
+                        <icon>
+                            <cssClass>fa fa-address-card</cssClass>
+                        </icon>
+                    </display>
+                    <panelType>roleAssignments</panelType>
+                    <listView>
+                        <identifier>ppv-assignments-view</identifier>
+                        <type>c:AssignmentType</type>
+                        <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+
+                        <column>
+                            <name>displayNameColumn</name>
+                            <display>
+                                <label>Název</label>
+                            </display>
+                            <path>targetRef/@/displayName</path>
+                            <sortProperty>targetRef/@/displayName</sortProperty>
+                        </column>
+                        <column>
+                            <name>x18Column</name>
+                            <display>
+                                <label>X18 (ID poměru)</label>
+                            </display>
+                            <path>targetRef</path>
+                            <previousColumn>displayNameColumn</previousColumn>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def x18 = assignedObject?.identifier
+
+    return x18 ?: "Neuvedeno"
+}
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+                        <column>
+                            <name>p18Column</name>
+                            <display>
+                                <label>P18 (ID účtu)</label>
+                            </display>
+                            <path>targetRef</path>
+                            <previousColumn>x18Column</previousColumn>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def p18 = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'personIdentifier'))
+
+    return p18 ?: "Neuvedeno"
+}
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+                        <column>
+                            <name>isPrimaryEmploymentColumn</name>
+                            <display>
+                                <label>Je hlavní poměr?</label>
+                            </display>
+                            <path>targetRef</path>
+                            <previousColumn>p18Column</previousColumn>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def isPrimaryEmployment = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'isPrimaryEmployment'))?.toString()
+
+    return isPrimaryEmployment?.equals("true") ? "Pravda" : "Nepravda"
+}
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+
+                        <column>
+                            <name>isManagerColumn</name>
+                            <display>
+                                <label>Je vedoucí?</label>
+                            </display>
+                            <path>targetRef</path>
+                            <previousColumn>isPrimaryEmploymentColumn</previousColumn>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+import javax.xml.namespace.QName
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+if (assignedObject instanceof AbstractRoleType) {
+    def isManager = basic.getExtensionPropertyValue(assignedObject, new QName(NS_ROLE_EXT, 'isManager'))?.toString()
+    log.info("DEBUG isManager = " + isManager + "; assignedObject.name = " + assignedObject?.name?.toString())
+    return isManager?.equals("true") ? "Pravda" : "Nepravda"
+}
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+
+                        <collection>
+                            <filter>
+                                <q:text>targetRef/@/archetypeRef matches (oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b")</q:text>
+                            </filter>
+                        </collection>
+                    </listView>
+                </panel>
+                <panel>
+                    <identifier>ou-assignments</identifier>
+                    <displayOrder>1</displayOrder>
+                    <display>
+                        <label>Organizační jednotky</label>
+                        <icon>
+                            <cssClass>fa fa-building</cssClass>
+                        </icon>
+                    </display>
+                    <panelType>orgAssignments</panelType>
+                    <listView>
+                        <identifier>ou-assignments-view</identifier>
+                        <type>c:AssignmentType</type>
+                        <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+
+                        <column>
+                            <name>displayNameColumn</name>
+                            <display>
+                                <label>Název</label>
+                            </display>
+                            <path>targetRef/@/displayName</path>
+                            <sortProperty>targetRef/@/displayName</sortProperty>
+                        </column>
+                        <column>
+                            <name>relationColumn</name>
+                            <display>
+                                <label>Vztah</label>
+                            </display>
+                            <path>targetRef</path>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+return mzpUtils.execute('getRelationCsName', [relation: input?.relation])
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                            <previousColumn>displayNameColumn</previousColumn>
+                        </column>
+                        <column>
+                            <name>activationColumn</name>
+                            <path>activation</path>
+                            <previousColumn>relationColumn</previousColumn>
+                            <display>
+                                <label>Platnost přiřazení</label>
+                            </display>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+                        <column>
+                            <name>descriptionColumn</name>
+                            <path>targetRef</path>
+                            <previousColumn>activationColumn</previousColumn>
+                            <display>
+                                <label>Popis</label>
+                            </display>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+
+                        <collection>
+                            <filter>
+                                <q:text>targetRef/@/archetypeRef matches (oid="4b6220ba-ebf5-42b7-9d77-d30159f7cdbe")</q:text>
+                            </filter>
+                        </collection>
+                    </listView>
+                </panel>
+                <panel>
+                    <identifier>wp-assignments</identifier>
+                    <displayOrder>2</displayOrder>
+                    <display>
+                        <label>Pracovní místa</label>
+                        <icon>
+                            <cssClass>fa fa-briefcase</cssClass>
+                        </icon>
+                    </display>
+                    <panelType>orgAssignments</panelType>
+                    <listView>
+                        <identifier>wp-assignments-view</identifier>
+                        <type>c:AssignmentType</type>
+                        <dataProvider xsi:type="RepositoryAssignmentDataProviderType"/>
+                        <column>
+                            <name>displayNameColumn</name>
+                            <display>
+                                <label>Název</label>
+                            </display>
+                            <path>targetRef/@/displayName</path>
+                            <sortProperty>targetRef/@/displayName</sortProperty>
+                        </column>
+                        <column>
+                            <name>relationColumn</name>
+                            <display>
+                                <label>Vztah</label>
+                            </display>
+                            <path>targetRef</path>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+return mzpUtils.execute('getRelationCsName', [relation: input?.relation])
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                            <previousColumn>displayNameColumn</previousColumn>
+                        </column>
+                        <column>
+                            <name>activationColumn</name>
+                            <path>activation</path>
+                            <previousColumn>relationColumn</previousColumn>
+                            <display>
+                                <label>Platnost přiřazení</label>
+                            </display>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[return mzpUtils.execute('getAssignmentActivationTextForAssPanel', [assActivation: input])
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+                        <column>
+                            <name>descriptionColumn</name>
+                            <path>targetRef</path>
+                            <previousColumn>activationColumn</previousColumn>
+                            <display>
+                                <label>Popis</label>
+                            </display>
+                            <export>
+                                <expression>
+                                    <script>
+                                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AbstractRoleType
+
+
+assignedObject = mzpUtils.execute("resolveReference", ["oid": input?.oid, "type": input?.type])
+
+if (assignedObject instanceof AbstractRoleType && !basic.stringify(assignedObject?.description)?.isEmpty()) {
+    return assignedObject?.description
+}
+]]>
+                                            </code>
+                                    </script>
+                                </expression>
+                            </export>
+                        </column>
+
+                        <collection>
+                            <filter>
+                                <q:text>targetRef/@/archetypeRef matches (oid="1df87d68-d72e-4594-8831-b83a69ee2639")</q:text>
+                            </filter>
+                        </collection>
+                    </listView>
+                </panel>
+            </panel>
+            <panel>
+                <identifier>history</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>activation</identifier>
+                <visibility>automatic</visibility>
+            </panel>
+            <panel>
+                <identifier>igaAccesses</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>projections</identifier>
+                <visibility>automatic</visibility>
+            </panel>
+            <panel>
+                <identifier>focusTriggers</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>personas</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>focusCases</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>userDelegations</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>delegatedToMe</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>basic</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+            <panel>
+                <identifier>assignments</identifier>
+                <visibility>automatic</visibility>
+            </panel>
+            <panel>
+                <identifier>password</identifier>
+                <visibility>vacant</visibility>
+            </panel>
+
+        </selfProfilePage>
+    </adminGuiConfiguration>
+</archetype>

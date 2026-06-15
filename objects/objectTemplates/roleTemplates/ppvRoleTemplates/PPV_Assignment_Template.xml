@@ -1,0 +1,142 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="55dd3630-bb2d-46ae-b29e-b02c3c1be89f">
+    <name>PPV: Šablona přiřazení</name>
+    <description>Šablona pro správu přiřazení funkčních pozic a rolí (PPV)</description>
+    <documentation>Šablona definuje pravidla pro přiřazení PPV (pracovní pozice a role) na funkce a organizační jednotky.
+Obsahuje tři mapování: archetyp PPV, přiřazení pracovního místa a přiřazení organizační jednotky.</documentation>
+
+    <mapping>
+        <name>Mapování archetypu PPV</name>
+        <description>Automatické přiřazení archetypu pro PPV</description>
+        <documentation>Mapování, které automaticky přiřadí archetyp PPV všem PPV objektům.
+Tento archetyp slouží k identifikaci a rozlišení PPV od ostatních typů objektů.</documentation>
+        <authoritative>true</authoritative>
+        <c:strength>strong</c:strength>
+        <expression>
+            <documentation>Přiřadí pevný archetyp PPV (oid: cfebaee8-a067-427c-bb0f-d25a20d2d48b)</documentation>
+            <value>
+                <targetRef oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b"
+                           type="c:ArchetypeType" />
+            </value>
+        </expression>
+        <target>
+            <c:path>assignment</c:path>
+        </target>
+    </mapping>
+
+    <!-- Přiřazení pracovního místa -->
+    <mapping>
+        <name>Přiřazení pracovního místa</name>
+        <description>Přiřazení PPV k pracovnímu místu na základě workPlaceId</description>
+        <documentation>Mapování přiřadí PPV k odpovídajícímu pracovnímu místu na základě identifikátoru workPlaceId.
+Hledá pracovní místo se shodným identifikátorem a vytváří mezi nimi vazbu.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/workPlaceId</path>
+        </source>
+        <expression>
+            <documentation>Hledá pracovní místo s odpovídajícím identifikátorem (workPlaceId) a archetypu WorkPlace</documentation>
+            <assignmentTargetSearch>
+                <targetType>c:OrgType</targetType>
+                <filter>
+                    <q:and>
+                        <q:ref>
+                            <q:path>archetypeRef</q:path>
+                            <q:value>
+                                <oid>1df87d68-d72e-4594-8831-b83a69ee2639</oid>
+                            </q:value>
+                        </q:ref>
+                        <q:equal>
+                            <q:matching>stringIgnoreCase</q:matching>
+                            <q:path>identifier</q:path>
+                            <expression>
+                                <script>
+                                    <code>
+<![CDATA[return workPlaceId?.toString()
+]]>
+                                    </code>
+                                </script>
+                            </expression>
+                        </q:equal>
+                    </q:and>
+                </filter>
+            </assignmentTargetSearch>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+        <condition>
+            <documentation>Mapování je aktivováno vždy, když je dostupné workPlaceId</documentation>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+return true
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+
+    <!-- Přiřazení organizační jednotky -->
+    <mapping>
+        <name>Přiřazení organizační jednotky</name>
+        <description>Přiřazení PPV k organizační jednotce na základě orgUnitId</description>
+        <documentation>Mapování přiřadí PPV k odpovídající organizační jednotce na základě identifikátoru orgUnitId.
+Hledá organizační jednotku se shodným identifikátorem a vytváří mezi nimi vazbu.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>extension/orgUnitId</path>
+        </source>
+        <expression>
+            <documentation>Hledá organizační jednotku s odpovídajícím identifikátorem (orgUnitId) a archetypu OrgUnit</documentation>
+            <assignmentTargetSearch>
+                <targetType>c:OrgType</targetType>
+                <filter>
+                    <q:and>
+                        <q:ref>
+                            <q:path>archetypeRef</q:path>
+                            <q:value>
+                                <oid>4b6220ba-ebf5-42b7-9d77-d30159f7cdbe</oid>
+                            </q:value>
+                        </q:ref>
+                        <q:equal>
+                            <q:matching>stringIgnoreCase</q:matching>
+                            <q:path>identifier</q:path>
+                            <expression>
+                                <script>
+                                    <code>
+<![CDATA[return orgUnitId?.toString()
+]]>
+                                    </code>
+                                </script>
+                            </expression>
+                        </q:equal>
+                    </q:and>
+                </filter>
+            </assignmentTargetSearch>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+        <condition>
+            <documentation>Mapování je aktivováno vždy, když je dostupné orgUnitId</documentation>
+            <script>
+                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+return true
+]]>
+                </code>
+            </script>
+        </condition>
+    </mapping>
+</objectTemplate>

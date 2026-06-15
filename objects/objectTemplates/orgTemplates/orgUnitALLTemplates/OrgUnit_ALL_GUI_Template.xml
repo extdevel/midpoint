@@ -1,0 +1,135 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        oid="59ba3f42-ca76-4305-a9eb-8de587170f74">
+    <name>Organizační jednotka (všechny): GUI šablona</name>
+    <description>GUI šablona pro všechny organizační jednotky – definuje viditelnost polí</description>
+    <documentation>Šablona nastavuje, která pole budou viditelná a editovatelná v uživatelském rozhraní pro všechny organizační jednotky.
+Obsahuje seznam ignorovaných polí, která nejsou zobrazena v GUI pro jednotný design všech typů OU.</documentation>
+
+    <!-- ignorovane polozky -->
+
+    <item>
+        <description>Skrytí stavu zablokování účtu z GUI</description>
+        <documentation>Položka pro aktivaci a status zablokování je skryta na prezentační vrstvě, aby nebyla viditelná v uživatelském rozhraní.</documentation>
+        <ref>activation/lockoutStatus</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí času vypršení zablokování z GUI</description>
+        <documentation>Časové razítko vypršení zablokování účtu je skryto na prezentační vrstvě.</documentation>
+        <ref>activation/lockoutExpirationTimestamp</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí pole dokumentace z GUI</description>
+        <documentation>Pole pro interní dokumentaci je skryto z uživatelského rozhraní a není dostupné pro běžné uživatele.</documentation>
+        <ref>documentation</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí nákladového centra z GUI</description>
+        <documentation>Pole nákladového centra pro organizační jednotku není zobrazeno v prezentační vrstvě.</documentation>
+        <ref>costCenter</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí organizační jednotky z GUI</description>
+        <documentation>Pole organizační jednotky není viditelné na prezentační vrstvě, aby se zabránilo zbytečné redundanci (je to sama organizační jednotka).</documentation>
+        <ref>organizationalUnit</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí přezdívky z GUI</description>
+        <documentation>Pole přezdívky je skryto z uživatelského rozhraní.</documentation>
+        <ref>nickName</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí podtypu z GUI</description>
+        <documentation>Pole podtypu je skryto na prezentační vrstvě.</documentation>
+        <ref>subtype</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí stavu životního cyklu z GUI</description>
+        <documentation>Pole stavu životního cyklu organizační jednotky není zobrazeno v uživatelském rozhraní.</documentation>
+        <ref>lifecycleState</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí preferovaného jazyka z GUI</description>
+        <documentation>Pole preferovaného jazyka je skryto z prezentační vrstvy.</documentation>
+        <ref>preferredLanguage</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí časového pásma z GUI</description>
+        <documentation>Pole časového pásma není viditelné v uživatelském rozhraní.</documentation>
+        <ref>timezone</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí lokalizace z GUI</description>
+        <documentation>Pole lokalizace je skryto na prezentační vrstvě.</documentation>
+        <ref>locale</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+
+    <item>
+        <description>Skrytí reference na nájemce z GUI</description>
+        <documentation>Reference na nájemce není zobrazena v uživatelském rozhraní.</documentation>
+        <ref>tenantRef</ref>
+        <c:limitations>
+            <c:processing>ignore</c:processing>
+            <c:layer>presentation</c:layer>
+        </c:limitations>
+    </item>
+</objectTemplate>

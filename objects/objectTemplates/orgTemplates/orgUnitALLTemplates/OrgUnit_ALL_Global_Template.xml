@@ -1,0 +1,21 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="0296f864-7c2e-46ae-9e73-b1cd80b55bbb">
+    <name>Organizační jednotka (všechny): Globální šablona</name>
+    <description>Hlavní globální šablona pro všechny organizační jednotky</description>
+    <documentation>Globální šablona, která kombinuje všechny dílčí šablony pro organizační jednotky:
+- Assignment Template: Šablona pro přiřazení rolí a oprávnění
+- GUI Template: Šablona pro konfiguraci GUI a skrytí nepotřebných polí
+- Template: Základní mapování a transformace dat
+
+Tato šablona slouží jako centrální bod pro správu všech aspektů organizačních jednotek v systému.</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="537567c0-300e-4b44-9298-167471586d11"/>
+    <includeRef oid="59ba3f42-ca76-4305-a9eb-8de587170f74"/>
+    <includeRef oid="73069a9c-5289-4e11-b099-cdcf65f7d028"/>
+</objectTemplate>

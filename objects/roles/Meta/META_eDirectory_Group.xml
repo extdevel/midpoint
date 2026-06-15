@@ -1,0 +1,143 @@
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="b6489da4-6b54-4ba6-bcc5-234cc2bad884">
+    <name>MR: eDirectory Skupina</name>
+    <displayName>MR: eDirectory Skupina</displayName>
+    <description>Meta role pro skupiny v eDirectory</description>
+    <documentation>Tato meta role poskytuje správci možnosti řídit členství účtů pracovníků a externistů ve skupinách v eDirectory.</documentation>
+    <extension xmlns:gen375="http://ami.cz/xml/ns/roleExtension">
+        <gen375:podTyp>meta-role</gen375:podTyp>
+    </extension>
+    <parentOrgRef oid="$(midpoint.kr.ou.metaRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- Autorizační role -->
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.metaRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- Autorizační role -->
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.metaRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- Autorizační role -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="6f1423db-aa75-4723-8787-8f8268c25eb5"
+                   relation="org:default"
+                   type="c:ArchetypeType"/>
+    </assignment>
+    <archetypeRef oid="6f1423db-aa75-4723-8787-8f8268c25eb5"
+                  relation="org:default"
+                  type="c:ArchetypeType"/>
+    <roleMembershipRef oid="6f1423db-aa75-4723-8787-8f8268c25eb5"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+    </roleMembershipRef>
+
+    <inducement>
+        <description>Řízení členství účtu pracovníka ve skupinách v eDirectory</description>
+        <construction>
+            <resourceRef
+                    oid="5d1489a2-3382-4924-84b0-b2a96f5f2a40"
+                    type="c:ResourceType"/>
+            <kind>account</kind>
+            <intent>internal</intent>
+            <association>
+                <ref>ri:eDirGroup</ref>
+                <outbound>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <associationFromLink>
+                            <projectionDiscriminator>
+                                <kind>entitlement</kind>
+                                <intent>group</intent>
+                            </projectionDiscriminator>
+                        </associationFromLink>
+                    </expression>
+                </outbound>
+            </association>
+        </construction>
+        <order>2</order>
+        <focusType>UserType</focusType>
+        <condition>
+            <expression>
+                <privileges>
+                    <runPrivileged>true</runPrivileged>
+                </privileges>
+                <script>
+                    <code>
+<![CDATA[INTERNAL_ARCHETYPE = '90000001-8115-44e9-b05b-8982c33a6e2b'
+boolean hasArchetype = mzpUtils.execute("hasArchetype", ["object": focus, "archetypeOid": INTERNAL_ARCHETYPE])
+
+return hasArchetype
+]]>
+                    </code>
+                </script>
+            </expression>
+        </condition>
+    </inducement>
+
+    <inducement>
+        <description>Řízení členství účtu externisty ve skupinách v eDirectory</description>
+        <construction>
+            <resourceRef
+                    oid="5d1489a2-3382-4924-84b0-b2a96f5f2a40"
+                    type="c:ResourceType"/>
+            <kind>account</kind>
+            <intent>external</intent>
+            <association>
+                <ref>ri:eDirGroup</ref>
+                <outbound>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <associationFromLink>
+                            <projectionDiscriminator>
+                                <kind>entitlement</kind>
+                                <intent>group</intent>
+                            </projectionDiscriminator>
+                        </associationFromLink>
+                    </expression>
+                </outbound>
+            </association>
+        </construction>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+            <resetOrder>1</resetOrder>
+        </orderConstraint>
+        <focusType>UserType</focusType>
+        <condition>
+            <expression>
+                <privileges>
+                    <runPrivileged>true</runPrivileged>
+                </privileges>
+                <script>
+                    <code>
+<![CDATA[EXTERNAL_ARCHETYPE = '90000004-1950-42b0-a2e8-3c2eb8a3a969'
+boolean hasArchetype = mzpUtils.execute("hasArchetype", ["object": focus, "archetypeOid": EXTERNAL_ARCHETYPE])
+
+return hasArchetype
+]]>
+                    </code>
+                </script>
+            </expression>
+        </condition>
+    </inducement>
+
+    <indestructible>true</indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+</role>

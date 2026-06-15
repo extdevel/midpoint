@@ -1,0 +1,788 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<functionLibrary
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:xsd='http://www.w3.org/2001/XMLSchema'
+        oid="99999900-2a9a-404c-b734-2b81d96235c1">
+    <name>mzpUtils</name>
+    <description>Knihovna utilitárních funkcí pro systém MidPoint</description>
+    <documentation>Kolekce pomocných funkcí pro práci se systémem: operace s vyhledávacími tabulkami (getAllTableKeys, getTableLabel), správa a validace vztahů (getRelationCsName, isInSubtree, objectIsInOU), práce s rolemi (hasRole, hasRoleWithName, hasRoleWithArchetype, hasArchetype, assignmentHasArchetype), řešení referencí (resolveReference, resolveAssignmentIfExists), a další funkcionalita jako validace telefonních čísel, normalizace, generování hesel, platnost účtů a rolí, kontrola jedinečnosti hodnot a práce s účty. Obsahuje téměř 30 různých utilitárních funkcí pro automatizaci a ověřování.</documentation>
+
+    <function>
+        <name>getAllTableKeys</name>
+        <description>Vrací všechny klíče z vyhledávací tabulky (LookupTable) podle zadaného ID tabulky</description>
+        <parameter>
+            <name>tableId</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:string</returnType>
+        <c:returnMultiplicity>multi</c:returnMultiplicity>
+        <script>
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.LookupTableRowType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.LookupTableType
+import static com.evolveum.midpoint.schema.RetrieveOption.INCLUDE
+import com.evolveum.midpoint.schema.GetOperationOptions
+import com.evolveum.midpoint.schema.SelectorOptions
+
+
+// Metoda vrati vsechny klice v lookup tabulce
+def allKeys = []
+midpoint.repositoryService
+        .getObject(
+            LookupTableType.class,
+            tableId,
+            Collections.singletonList(SelectorOptions.create(prismContext.toUniformPath(LookupTableType.F_ROW), GetOperationOptions.createRetrieve(INCLUDE))),
+            midpoint.getCurrentResult()
+        )
+        ?.asObjectable()
+        ?.getRow()
+        ?.each { allKeys.add(it?.getKey()) }
+
+return allKeys
+]]>
+			</code>
+        </script>
+    </function>
+
+    <function>
+        <name>getTableLabel</name>
+        <description>Převádí zadaný klíč (kód) na odpovídající textový popisek (label) z vyhledávací tabulky</description>
+        <parameter>
+            <name>tableId</name>
+            <type>xsd:string</type>
+        </parameter>
+        <parameter>
+            <name>key</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:string</returnType>
+        <script>
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.LookupTableRowType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.LookupTableType
+import com.evolveum.midpoint.schema.GetOperationOptions
+import com.evolveum.midpoint.schema.RelationalValueSearchQuery
+import com.evolveum.midpoint.schema.RelationalValueSearchType
+import com.evolveum.midpoint.schema.SelectorOptions
+
+
+// Metoda prevede zadany kod na label v lookup tabulce
+query = new RelationalValueSearchQuery(LookupTableRowType.F_KEY, key, RelationalValueSearchType.EXACT)
+def row = midpoint.repositoryService
+        .getObject(
+                LookupTableType.class,
+            tableId,
+            SelectorOptions.createCollection(prismContext.path(LookupTableType.F_ROW), GetOperationOptions.createRetrieve(query)),
+            midpoint.getCurrentResult()
+        )
+        ?.asObjectable()
+        ?.getRow()
+
+if (!row) return null
+
+return row?.get(0)?.getLabel()?.getOrig()
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>getRelationCsName</name>
+        <description>Vrací český název typu vztahu (relation) – např. "default" → "Člen", "manager" → "Manažer", "owner" → "Vlastník"</description>
+        <parameter>
+            <name>relation</name>
+            <type>QName</type>
+        </parameter>
+        <returnType>xsd:string</returnType>
+        <script>
+            <code>
+<![CDATA[csRelationName = ""
+
+switch (relation?.localPart) {
+    case "default":
+        csRelationName = "Člen"
+        break
+    case "approver":
+        csRelationName = "Schvalovatel"
+        break
+    case "approver2":
+        csRelationName = "Schvalovatel 2"
+        break
+    case "owner":
+        csRelationName = "Vlastník"
+        break
+    case "manager":
+        csRelationName = "Manažer"
+        break
+    case "notified":
+        csRelationName = "Obeznámený"
+        break
+    case "garant":
+        csRelationName = "Garant"
+        break
+    case "warning":
+        csRelationName = "Varování"
+        break
+    case "primaryUser":
+        csRelationName = "Primární uživatel"
+        break
+    default:
+        log.error("missing relationship definition in customFunction 'getRelationCsName', please update this method.")
+        break
+}
+return csRelationName
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>getAssignmentActivationTextForAssPanel</name>
+        <description>Vytváří textovou reprezentaci stavu aktivace přiřazení pro panel přiřazení – obsahuje stav (Povolený/Zakázaný) a časové údaje platnosti (od/do)</description>
+        <parameter>
+            <name>assActivation</name>
+            <type>ActivationType</type>
+        </parameter>
+        <returnType>xsd:string</returnType>
+        <script>
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.ActivationStatusType
+
+import javax.xml.datatype.DatatypeFactory;
+
+def sb = new StringBuilder()
+
+if (assActivation?.effectiveStatus == null) {
+    if (assActivation?.administrativeStatus == ActivationStatusType.ENABLED)
+        sb.append("Povolený")
+    else if (assActivation?.administrativeStatus == ActivationStatusType.DISABLED ||
+            assActivation?.administrativeStatus == ActivationStatusType.ARCHIVED)
+        sb.append("Zakázaný")
+    else if (assActivation?.validFrom || assActivation?.validTo) {
+        now = basic.currentDateTime()?.toGregorianCalendar()
+        validFrom = null
+        validTo = null
+        DatatypeFactory factory = DatatypeFactory.newInstance()
+
+        if (assActivation?.validFrom)
+            validFrom = assActivation?.validFrom?.toGregorianCalendar()
+        else
+            validFrom = factory.newXMLGregorianCalendarDate(2000, 12, 31, 0)?.toGregorianCalendar()
+
+        if (assActivation?.validTo)
+            validTo = assActivation?.validTo?.toGregorianCalendar()
+        else
+            validTo = factory.newXMLGregorianCalendarDate(9999, 12, 31, 0)?.toGregorianCalendar()
+
+        if (now?.after(validFrom) && validTo?.after(now))
+            sb.append("Povolený")
+        else
+            sb.append("Zakázaný")
+    }
+    else
+        sb.append("Povolený")
+}
+else if (assActivation?.effectiveStatus == ActivationStatusType.ENABLED)
+    sb.append("Povolený")
+else
+    sb.append("Zakázaný")
+
+if (assActivation?.validFrom || assActivation?.validTo)
+    sb.append(", povoleno ")
+
+if (assActivation?.validFrom)
+    sb.append("od " + basic.formatDateTime("d. M. yyyy", assActivation?.validFrom) + " ")
+
+if (assActivation?.validTo)
+    sb.append("do " + basic.formatDateTime("d. M. yyyy", assActivation?.validTo))
+
+return sb.toString()
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>isInSubtree</name>
+        <description>Prochází stromovou strukturu organizační struktury a zjišťuje, zda se zadaná organizační jednotka (subtreeRootOid) nachází v podstromu nadřízených jednotek daného objektu</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focusObj</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>subtreeRootOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <!--		<documentation>Funkce prochází stromovou strukturu Organizační struktury a zjistí zda se subtreeRootOid – Organizační struktura s daným oid nachází v podstromu focusObj.</documentation>-->
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <!--			<documentation>Funkce prochází stromovou strukturu Organizační struktury a zjistí zda se subtreeRootOid – Organizační struktura s daným oid nachází v podstromu focusObj.</documentation>-->
+            <code>
+<![CDATA[if (!focusObj) return false
+
+def processParentOrg(parentOrg) {
+    def orgs = midpoint.getParentOrgs(parentOrg)
+    orgs?.find {
+        if (it?.oid?.equals(subtreeRootOid)) {
+            return true
+        } else {
+            processParentOrg(it)
+        }
+        return false
+    }
+}
+
+return processParentOrg(focusObj) as Boolean
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>objectIsInOU</name>
+        <description>Ověřuje, že objekt je zařazen právě v jedné organizační jednotce s daným archetypem – v případě porušení pravidla vyhodí PolicyViolationException</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>archetypeOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <script>
+            <code>
+<![CDATA[import com.evolveum.midpoint.util.exception.PolicyViolationException
+import com.evolveum.midpoint.util.LocalizableMessageBuilder
+
+
+if (!focus) return null
+def orgs = midpoint.getParentOrgs(focus)
+def orgsInArchetype = []
+def orgsNotInArchetype = []
+def message = []
+def objName = (focus?.name ? focus?.name : 'Objekt')
+orgs.each { org ->
+    if (midpoint.hasArchetype(org, archetypeOid)) {
+        orgsInArchetype.add(org?.displayName ? org?.displayName : org?.name)
+    } else {
+        orgsNotInArchetype.add(org?.displayName ? org?.displayName : org?.name)
+    }
+}
+
+if (orgsInArchetype.size() != 1) {
+    if (orgsInArchetype.size() == 0) {
+        message.add(objName + ' není v žádné organizační jednotce')
+    } else {
+        message.add(objName + ' je v organizačních jednotkách ' + orgsInArchetype.join(', ') + '. ')
+    }
+    message.add(' a má být právě v 1 organizační jednotce - upravte přiřazení ' + objName + '. ')
+}
+if (orgsNotInArchetype.size() > 0) {
+    message.add(objName + ' nesmí být v organizačních jednotkách ' + orgsInArchetype.join(', ') + ' - upravte přiřazení ' + objName + '.')
+}
+if (message) {
+    log.info('CHYBA: Objekt {} je zarazen do jinych OU nez ma byt', focus?.name)
+    throw new PolicyViolationException(new LocalizableMessageBuilder().buildFallbackMessage(message?.join()))
+}
+]]>
+			</code>
+        </script>
+    </function>
+
+    <function>
+        <name>checkTelNum</name>
+        <description>Ověřuje platnost formátu telefonního čísla pomocí regulárního výrazu (povoluje mezinárodní předvolbu, závorky a oddělovače)</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>tel</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script>
+            <code>
+<![CDATA[return tel ==~ /^(\+\d{1,3}[ .]?)?((\(\d{1,3}\))|\d{1,3})[- .]?\d{3,4}[- .]?\d{3,4}/
+]]>
+			</code>
+        </script>
+    </function>
+
+    <function>
+        <name>removeDiacritics</name>
+        <description>Odstraňuje diakritiku ze zadaného řetězce – vrací normalizovanou hodnotu bez háčků a čárek</description>
+        <parameter>
+            <name>attrib</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:string</returnType>
+        <script>
+            <code>
+<![CDATA[// metoda vrati normalizovanou hodnotu - oreze diakritiku
+import java.text.Normalizer
+
+
+def val = null
+
+if (!attrib) return null
+
+val = Normalizer.normalize(attrib?.toString(), Normalizer.Form.NFD)
+val = val.replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+
+return val
+]]>
+			</code>
+        </script>
+    </function>
+
+    <function>
+        <name>hasRole</name>
+        <description>Ověřuje, zda má daný objekt přiřazenou roli s konkrétním OID</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>roleOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[if (!focus || !roleOid) return false
+
+return (focus?.assignment?.any {
+    it?.targetRef?.oid?.equals(roleOid)
+})
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>hasRoleWithName</name>
+        <description>Ověřuje, zda má daný objekt přiřazenou roli s konkrétním názvem</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>roleName</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.RoleType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.AssignmentType
+import com.evolveum.midpoint.schema.*
+import com.evolveum.midpoint.prism.query.ObjectQuery
+
+
+if (!focus || !roleName) return false
+def oob = new GetOperationOptionsBuilderImpl(prismContext)
+options = oob.noFetch().build()
+return (focus?.assignment?.any {
+    if (!it?.targetRef?.type?.localPart?.equals("RoleType")) return false
+    ObjectQuery query = prismContext.queryFor(RoleType.class)
+            .id(it?.targetRef?.oid).build()
+    def assignedRoles = midpoint.repositoryService.searchObjects(RoleType.class, query, options, midpoint.getCurrentResult()).getList()
+    return assignedRoles?.any {
+        return it?.name?.orig?.equals(roleName)
+    }
+})
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>hasRoleWithArchetype</name>
+        <description>Ověřuje, zda má daný objekt přiřazenou roli s konkrétním archetypem</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>archetypeOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.RoleType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.AssignmentType
+import com.evolveum.midpoint.schema.*
+import com.evolveum.midpoint.prism.query.ObjectQuery
+
+
+if (!focus || !archetypeOid) return false
+def oob = new GetOperationOptionsBuilderImpl(prismContext)
+options = oob.noFetch().build()
+
+return (focus?.assignment?.any {
+    if (!it?.targetRef?.type?.localPart?.equals("RoleType")) return false
+    ObjectQuery query = prismContext.queryFor(RoleType.class)
+            .id(it?.targetRef?.oid).build()
+    def assignedRoles = midpoint.repositoryService.searchObjects(RoleType.class, query, options, midpoint.getCurrentResult()).getList()
+    return assignedRoles?.any {
+        return it.assignment?.any {
+            it?.targetRef?.oid = archetypeOid
+        }
+    }
+})
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>hasArchetype</name>
+        <description>Funkce hasArchetype – ověří, zda má objekt daný archetyp</description>
+        <parameter>
+            <name>object</name>
+            <type>xsd:anyType</type>
+        </parameter>
+        <parameter>
+            <name>archetypeOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script>
+            <code>
+<![CDATA[return (object?.getAssignment()?.any { it?.targetRef?.oid == archetypeOid }) ?: false
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>resolveReference</name>
+        <description>Převede ObjectReferenceType na ObjectType pomocí midpoint.repositoryService (rychlé čtení bez ověření autorizace)</description>
+        <parameter>
+            <name>oid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <parameter>
+            <name>type</name>
+            <type>QName</type>
+        </parameter>
+        <returnType>xsd:anyType</returnType>
+        <script>
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import com.evolveum.midpoint.schema.GetOperationOptionsBuilderImpl
+
+
+def clazz = null
+
+if (oid == null || type == null)
+    return null
+
+switch (type) {
+    case RoleType.COMPLEX_TYPE:
+        clazz = RoleType.class
+        break
+    case UserType.COMPLEX_TYPE:
+        clazz = UserType.class
+        break
+    case OrgType.COMPLEX_TYPE:
+        clazz = OrgType.class
+        break
+    case ServiceType.COMPLEX_TYPE:
+        clazz = ServiceType.class
+        break
+    case ArchetypeType.COMPLEX_TYPE:
+        clazz = ArchetypeType.class
+        break
+    default:
+        clazz = AbstractRoleType.class
+        break
+}
+
+objectOid = oid
+
+if (objectOid == null)
+    objectOid = "oid_is_null"
+
+ObjectQuery query = prismContext.queryFor(clazz)
+        .id(objectOid).build()
+
+searchedObjects = midpoint.repositoryService.searchObjects(clazz, query, new GetOperationOptionsBuilderImpl(prismContext).noFetch().build(), midpoint.getCurrentResult()).getList()
+
+if (searchedObjects == null || searchedObjects?.isEmpty() || searchedObjects?.size() > 1)
+    return null
+else
+    return searchedObjects.get(0)?.asObjectable()
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>assignmentHasArchetype</name>
+        <description>Ověřuje, zda cíl daného přiřazení (assignment) má konkrétní archetyp</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>assignment</name>
+            <type>c:AssignmentType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>archetypeOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AssignmentHolderType
+import com.evolveum.midpoint.schema.GetOperationOptionsBuilderImpl
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import com.evolveum.midpoint.util.exception.SchemaException
+
+
+if (!assignment || !archetypeOid) return false
+def oob = new GetOperationOptionsBuilderImpl(prismContext)
+options = oob.noFetch().build()
+
+objectDefinition = prismContext.getSchemaRegistry().findObjectDefinitionByType(assignment?.targetRef?.type)
+
+if (objectDefinition == null) {
+    throw new SchemaException("refHasArchetype: No definition for type " + assignment?.targetRef?.type)
+}
+ObjectQuery query = prismContext.queryFor(objectDefinition.getCompileTimeClass())
+        .id(assignment?.targetRef?.oid)
+        .and()
+        .item(AssignmentHolderType.F_ARCHETYPE_REF).ref(archetypeOid)
+        .build()
+return (midpoint.repositoryService.searchObjects(objectDefinition.getCompileTimeClass(), query, options, midpoint.getCurrentResult())?.size() > 0)
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>resolveAssignmentIfExists</name>
+        <description>Vyhledá a vrátí cílový objekt přiřazení (assignment), pokud existuje – tolerantní vůči nenalezeným objektům</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>assignment</name>
+            <type>c:AssignmentType</type>
+        </parameter>
+        <returnType>c:ObjectType</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.AssignmentHolderType
+import com.evolveum.midpoint.schema.GetOperationOptionsBuilderImpl
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import com.evolveum.midpoint.util.exception.SchemaException
+
+
+if (!assignment) return null
+def oob = new GetOperationOptionsBuilderImpl(prismContext)
+options = oob.executionPhase().allowNotFound(true).noFetch().build()
+
+objectDefinition = prismContext.getSchemaRegistry().findObjectDefinitionByType(assignment?.targetRef?.type)
+
+if (objectDefinition == null) {
+    throw new SchemaException("refHasArchetype: No definition for type " + assignment?.targetRef?.type)
+}
+ObjectQuery query = prismContext.queryFor(objectDefinition.getCompileTimeClass())
+        .id(assignment?.targetRef?.oid)
+        .build()
+return (midpoint.repositoryService.searchObjects(objectDefinition.getCompileTimeClass(), query, options, midpoint.getCurrentResult())?.find()?.asObjectable())
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>removeAccount</name>
+        <description>Určuje, zda má být účet odstraněn na základě data ukončení platnosti (validTo) – vrátí true, pokud uplynula doba stanovená konfigurací system.days.before.delete.account</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[// Pokud je validTo vice nez $(system.days.before.delete.account) stara, tak vrati true, jinak vrati false
+if (!focus || !focus?.activation?.validTo) return false
+GregorianCalendar calendar = focus?.activation?.validTo?.toGregorianCalendar()
+calendar.add(Calendar.DAY_OF_MONTH, $(system.days.before.delete.account))
+return (calendar.compareTo(basic.currentDateTime()?.toGregorianCalendar()) < 0) as Boolean
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>removeRole</name>
+        <description>Určuje, zda má být role odstraněna na základě data ukončení platnosti (validTo) – vrátí true, pokud platnost role uplynula</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[// Pokud je validTo v minulosti, tak vrati true, jinak vrati false
+if (!focus || !focus?.activation?.validTo) return false
+return (focus?.activation?.validTo?.toGregorianCalendar()?.compareTo(basic.currentDateTime()?.toGregorianCalendar()) < 0) as Boolean
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>isUniqueValue</name>
+        <description>Ověřuje, zda je zadaná hodnota atributu jedinečná na daném zdroji dat (resource) – vrátí true, pokud žádný jiný účet nemá stejnou hodnotu</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>resourceOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>attributeName</name>
+            <type>xsd:string</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>attributeValue</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[// Vrati inforamci true/false, zda je zadaný atribut a jeho hodnota jedinečná
+// kontroluje proti zadanému resource
+import com.evolveum.midpoint.common.refinery.RefinedAttributeDefinition
+import com.evolveum.midpoint.common.refinery.RefinedObjectClassDefinition
+import com.evolveum.midpoint.common.refinery.RefinedResourceSchema
+import com.evolveum.midpoint.common.refinery.RefinedResourceSchemaImpl
+import static com.evolveum.midpoint.schema.GetOperationOptions.createReadOnlyCollection
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import com.evolveum.midpoint.util.exception.SchemaException
+import com.evolveum.midpoint.schema.util.ResourceTypeUtil
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.schema.util.MiscSchemaUtil
+
+
+def createAttributeQuery(ResourceType resourceType, QName attributeName, String attributeValue) throws SchemaException {
+    RefinedResourceSchema rSchema = RefinedResourceSchemaImpl.getRefinedSchema(resourceType)
+    RefinedObjectClassDefinition rAccountDef = rSchema.getDefaultRefinedDefinition(ShadowKindType.ACCOUNT)
+    RefinedAttributeDefinition attrDef = rAccountDef.findAttributeDefinition(attributeName)
+    if (attrDef == null) {
+        throw new SchemaException("No attribute '" + attributeName + "' in " + rAccountDef)
+    }
+    return prismContext.queryFor(ShadowType.class)
+            .itemWithDef(attrDef, ShadowType.F_ATTRIBUTES, attrDef.getItemName()).eq(attributeValue)
+            .and().item(ShadowType.F_OBJECT_CLASS).eq(rAccountDef.getObjectClassDefinition().getTypeName())
+            .and().item(ShadowType.F_RESOURCE_REF).ref(resourceType.getOid())
+            .build()
+}
+
+def resourceType = midpoint.repositoryService.getObject(ResourceType.class, resourceOid, createNoFetchCollection(), midpoint.getCurrentResult())
+if (!resourceType) return true
+QName attributeQName = new QName(ResourceTypeUtil.getResourceNamespace(resourceType), attributeName)
+ObjectQuery query = createAttributeQuery(resourceType.asObjectable(), attributeQName, attributeValue)
+
+return !(
+        MiscSchemaUtil.toObjectableList(
+                midpoint.repositoryService.searchObjects(ShadowType.class, query, createReadOnlyCollection(), midpoint.getCurrentResult())
+        ) as Boolean
+)
+]]>
+            </code>
+        </script>
+    </function>
+
+    <function>
+        <name>generateResetPassword</name>
+        <c:description>Generate reset password and return as String</c:description>
+        <parameter>
+            <c:name>focus</c:name>
+            <c:type>c:UserType</c:type>
+        </parameter>
+        <c:returnType>xsd:string</c:returnType>
+        <script>
+            <c:code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.UserType
+import com.evolveum.midpoint.model.impl.expr.SpringApplicationContextHolder
+import com.evolveum.midpoint.schema.SchemaConstantsGenerated
+import com.evolveum.midpoint.xml.ns._public.common.common_3.CredentialsType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.PasswordType
+import com.evolveum.midpoint.model.impl.controller.ModelInteractionServiceImpl
+import com.evolveum.midpoint.xml.ns._public.common.api_types_3.PolicyItemDefinitionType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ObjectReferenceType
+import com.evolveum.midpoint.xml.ns._public.common.api_types_3.PolicyItemsDefinitionType
+import com.evolveum.midpoint.xml.ns._public.common.api_types_3.PolicyItemTargetType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.CredentialsPolicyType
+import com.evolveum.midpoint.prism.path.ItemPath
+import com.evolveum.prism.xml.ns._public.types_3.ItemPathType
+
+
+def pass = null
+if (!focus) return null
+
+ObjectReferenceType valuePolicyRef = new ObjectReferenceType()
+
+INTERNAL_ARCHETYPE = '90000001-8115-44e9-b05b-8982c33a6e2b'
+EXTERNAL_ARCHETYPE = '90000004-1950-42b0-a2e8-3c2eb8a3a969'
+
+boolean isInternal = mzpUtils.execute("hasArchetype", ["object": focus, "archetypeOid": INTERNAL_ARCHETYPE])
+boolean isExternal = mzpUtils.execute("hasArchetype", ["object": focus, "archetypeOid": EXTERNAL_ARCHETYPE])
+
+if (isInternal) {
+    valuePolicyRef.setOid("11100002-bcc1-4097-9a29-511265451228")
+} else if (isExternal) {
+    valuePolicyRef.setOid("56895ab2-0f4a-4164-a808-b7726de72467")
+} else {
+    log.info("Chyba v hledani prirazeneho uzivatelovi archetypu")
+    return null
+}
+
+valuePolicyRef.setType(CredentialsPolicyType.COMPLEX_TYPE)
+
+def pathCredentialsPasswordValue = ItemPath.create(SchemaConstantsGenerated.C_CREDENTIALS, CredentialsType.F_PASSWORD, PasswordType.F_VALUE)
+modelInteraction = SpringApplicationContextHolder.getApplicationContext().getBean(ModelInteractionServiceImpl.class)
+pidt = new PolicyItemDefinitionType()
+pidt.setValuePolicyRef(valuePolicyRef)
+
+itemsDefinition = new PolicyItemsDefinitionType().policyItemDefinition(pidt
+        .target(new PolicyItemTargetType().path(new ItemPathType(pathCredentialsPasswordValue)))
+        .execute(false))
+modelInteraction.generateValue(focus.clone().asPrismObject(), itemsDefinition, midpoint.getCurrentTask(), midpoint.getCurrentResult())
+itemsDefinition.getPolicyItemDefinition().each { pass = it.getValue().toString() }
+
+return pass
+]]>
+            </c:code>
+        </script>
+    </function>
+
+    <function>
+        <name>hasLinkedAccount</name>
+        <description>Ověřuje, zda má daný objekt propojený (linked) účet na konkrétním zdroji dat (resource)</description>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>focus</name>
+            <type>c:ObjectType</type>
+        </parameter>
+        <parameter xsi:type="c:ExpressionParameterType">
+            <name>resourceOid</name>
+            <type>xsd:string</type>
+        </parameter>
+        <returnType>xsd:boolean</returnType>
+        <script xsi:type="c:ScriptExpressionEvaluatorType">
+            <code>
+<![CDATA[if (!focus || !resourceOid) return false
+return (midpoint.getLinkedShadows(focus, resourceOid, true)?.size() > 0)
+]]>
+            </code>
+        </script>
+    </function>
+
+</functionLibrary>

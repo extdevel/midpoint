@@ -1,0 +1,40 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3"
+      xmlns:api="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      oid="7bfd1fc6-a57b-417b-ad50-735121fbdf1b">
+    <name>Prodloužení platnosti externisty o 1 rok</name>
+    <description>Prodloužení platnosti externisty o 1 rok</description>
+    <documentation>Tato šablona úlohy prodlužuje dobu platnosti externisty o jeden rok a zasílá mu upozornění.</documentation>
+    <channel>http://midpoint.evolveum.com/xml/ns/public/gui/channels-3#user</channel>
+    <executionState>waiting</executionState> <!-- this is task template -->
+    <cleanupAfterCompletion>PT10M</cleanupAfterCompletion> <!-- delete 10 minutes after completion -->
+    <!-- Workaround - midPoint do verze 4.7.1 zadnym zpusobem neumoznuje spustit
+         uzivateli bez #all autorizace vlastni skript - vice info v sys. config (hledej "Change of External expiry date by 1 year") -->
+    <schedule>
+        <recurrence>single</recurrence>
+    </schedule>
+    <activity>
+        <work>
+            <iterativeScripting>
+                <objects>
+                    <type>UserType</type>
+                </objects>
+                <scriptExecutionRequest>
+                    <s:pipeline>
+                        <s:action>
+                            <s:type>notify</s:type>
+                            <s:parameter>
+                                <s:name>subtype</s:name>
+                                <value>change-of-external-expiry-date-by-1-year</value>
+                            </s:parameter>
+                        </s:action>
+                    </s:pipeline>
+                </scriptExecutionRequest>
+            </iterativeScripting>
+        </work>
+    </activity>
+</task>

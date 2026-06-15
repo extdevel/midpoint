@@ -1,0 +1,1057 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          oid="1528d9ae-2d22-461e-945e-26938d9f5645">
+    <name>EKLIS</name>
+    <description>Zdroj dat pro systém EKLIS</description>
+    <documentation>Tento zdroj dat se spojuje se systémem EKLIS a zpracovává informace o uživatelích, pracovních poměrech, organizačních jednotkách a funkčních místech.</documentation>
+    <connectorRef type="c:ConnectorType">
+        <filter>
+            <q:text>connectorType = 'cz.ami.connectors.rest.mzp.eklis.ConnectorRest' and connectorVersion = '1.0' and
+                available = true
+            </q:text>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3">
+        <icfc:configurationProperties
+                xmlns:cfg="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/cz.ami.connectors.rest.mzp.eklis.connector-rest-eklis-np-sumava/cz.ami.connectors.rest.mzp.eklis.ConnectorRest">
+            <cfg:baseUrl
+                    xmlns="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/cz.ami.connectors.rest.mzp.eklis.connector-rest-eklis-np-sumava/cz.ami.connectors.rest.mzp.eklis.ConnectorRest"
+                    xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3">$(resource.eklis.baseUrl)</cfg:baseUrl>
+            <cfg:username>$(resource.eklis.user)</cfg:username>
+            <cfg:refreshInterval>$(resource.eklis.refreshInterval)</cfg:refreshInterval>
+            <cfg:password>
+                <t:encryptedData>
+                    <t:encryptionMethod>
+                        <t:algorithm xmlns="http://prism.evolveum.com/xml/ns/public/types-3">http://www.w3.org/2001/04/xmlenc#aes256-cbc</t:algorithm>
+                    </t:encryptionMethod>
+                    <t:keyInfo>
+                        <t:keyName>$(midpoint.password.keyInfo.keyName)</t:keyName>
+                    </t:keyInfo>
+                    <t:cipherData>
+                        <t:cipherValue>$(resource.eklis.password.cipherValue)</t:cipherValue>
+                    </t:cipherData>
+                </t:encryptedData>
+            </cfg:password>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+    <schemaHandling>
+        <!-- Uzivatel -->
+        <objectType>
+            <objectClass>ri:AccountObjectClass</objectClass>
+            <intent>uzivatel</intent>
+            <kind>account</kind>
+            <default>true</default>
+            <displayName>Uživatel</displayName>
+            <description>Typ objektu pro uživatele v systému EKLIS</description>
+            <focus>
+                <type>UserType</type>
+            </focus>
+            <attribute>
+                <ref>ri:surname</ref>
+                <description>Příjmení uživatele</description>
+                <inbound>
+                    <name>Příjmení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/familyName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:givenName</ref>
+                <description>Křestní jméno uživatele</description>
+                <inbound>
+                    <name>Křestní jméno</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/givenName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:honorificPrefix</ref>
+                <description>Titul či ústav před jménem (např. Dr., Prof.)</description>
+                <inbound>
+                    <name>Osobní titul</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/honorificPrefix</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:honorificSuffix</ref>
+                <description>Druhý titul či ústav za jménem</description>
+                <inbound>
+                    <name>Osobní titul 2</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/honorificSuffix</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:country</ref>
+                <description>Úplný název země</description>
+                <inbound>
+                    <name>Země</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/country</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:countryCode</ref>
+                <description>Kód země</description>
+                <inbound>
+                    <name>Kód země</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/countryCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:validFrom</ref>
+                <description>Čas aktivace účtu (od kdy je účet aktivní)</description>
+                <inbound>
+                    <name>Čas aktivace</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeFactory
+import javax.xml.datatype.DatatypeConstants
+import javax.xml.datatype.XMLGregorianCalendar
+import java.time.LocalDate
+
+if (input) {
+    LocalDate date = LocalDate.parse(input as CharSequence)
+
+    return DatatypeFactory.newInstance().newXMLGregorianCalendar(
+            date.getYear(),
+            date.getMonthValue(),
+            date.getDayOfMonth(),
+            0,
+            0,
+            0,
+            0,
+            DatatypeConstants.FIELD_UNDEFINED
+    )
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>$focus/activation/validFrom</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:id</ref>
+                <description>Jedinečný identifikátor uživatele</description>
+                <inbound>
+                    <name>ID uživatele</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/id</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:ppv</ref>
+                <description>Pracovní poměry přiřazené uživateli</description>
+                <inbound>
+                    <name>Pracovní poměry</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/ppvs</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:and>
+                                <q:equal>
+                                    <q:path>personalNumber</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/icfs:uid</path>
+                                    </expression>
+                                </q:equal>
+                            </q:and>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+            <mappingsEvaluation>
+                <inbound>
+                    <defaultEvaluationPhases>
+                        <phase>beforeCorrelation</phase>
+                        <phase>clockwork</phase>
+                    </defaultEvaluationPhases>
+                </inbound>
+            </mappingsEvaluation>
+            <synchronization>
+                <defaultSettings>
+                    <objectTemplateRef oid="80000099-68ae-48ed-ac48-1ef504786ea2" />
+                </defaultSettings>
+                <reaction>
+                    <name>linked</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <deleteFocus/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <link>
+                            <name>link</name>
+                        </link>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <addFocus>
+                            <name>add-focus</name>
+                        </addFocus>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+
+        <!-- PPV -->
+        <objectType>
+            <objectClass>ri:CustomPPVObjectClass</objectClass>
+            <intent>ppv</intent>
+            <kind>entitlement</kind>
+            <displayName>Pracovní poměr</displayName>
+            <description>Typ objektu pro pracovní poměry a zaměstnání v systému EKLIS</description>
+            <focus>
+                <type>RoleType</type>
+            </focus>
+            <attribute>
+                <ref>ri:ppvIdentifier</ref>
+                <description>Jedinečný identifikátor pracovního poměru</description>
+                <inbound>
+                    <name>ID PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/identifier</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:employmentValidTo</ref>
+                <description>Čas vypršení platnosti pracovního poměru</description>
+                <inbound>
+                    <name>Konec pracovního poměru</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeFactory
+import javax.xml.datatype.DatatypeConstants
+import javax.xml.datatype.XMLGregorianCalendar
+import java.time.LocalDate
+
+if (input) {
+    LocalDate date = LocalDate.parse(input as CharSequence)
+
+    return DatatypeFactory.newInstance().newXMLGregorianCalendar(
+            date.getYear(),
+            date.getMonthValue(),
+            date.getDayOfMonth(),
+            0,
+            0,
+            0,
+            0,
+            DatatypeConstants.FIELD_UNDEFINED
+    )
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>$focus/activation/validTo</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:employmentDescription</ref>
+                <description>Popis pracovního poměru</description>
+                <inbound>
+                    <name>Popis PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/description</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:departmentName</ref>
+                <description>Název oddělení</description>
+                <inbound>
+                    <name>Oddělení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/departmentName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:workPlaceId</ref>
+                <description>ID funkčního místa</description>
+                <inbound>
+                    <name>ID funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/workPlaceId</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:personIdentifier</ref>
+                <description>Identifikátor osoby</description>
+                <inbound>
+                    <name>ID osoby</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/personIdentifier</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:orgUnitId</ref>
+                <description>ID organizační jednotky</description>
+                <inbound>
+                    <name>ID org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/orgUnitId</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:isPrimaryEmployment</ref>
+                <description>Indikátor primárního pracovního poměru</description>
+                <inbound>
+                    <name>Primární PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/isPrimaryEmployment</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:workPlaceCode</ref>
+                <description>Kód funkčního místa</description>
+                <inbound>
+                    <name>Kód funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/workPlaceCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:departmentCode</ref>
+                <description>Kód oddělení</description>
+                <inbound>
+                    <name>Kód oddělení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/departmentCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:orgUnitDescription</ref>
+                <description>Popis organizační jednotky</description>
+                <inbound>
+                    <name>Popis org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/orgUnitDescription</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:employmentCode</ref>
+                <description>Kód pracovního poměru</description>
+                <inbound>
+                    <name>Kód PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/employmentCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:workPlaceDescription</ref>
+                <description>Popis funkčního místa</description>
+                <inbound>
+                    <name>Popis funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/workPlaceDescription</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superior</ref>
+                <description>ID nadřízeného</description>
+                <inbound>
+                    <name>Nadřízený</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superior</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:orgUnitCode</ref>
+                <description>Kód organizační jednotky</description>
+                <inbound>
+                    <name>Kód org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/orgUnitCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:isManager</ref>
+                <description>Indikátor, zda je osoba vedoucím</description>
+                <inbound>
+                    <name>Je vedoucí</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/isManager</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:employmentValidFrom</ref>
+                <description>Čas začátku pracovního poměru</description>
+                <inbound>
+                    <name>Začátek PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeFactory
+import javax.xml.datatype.DatatypeConstants
+import javax.xml.datatype.XMLGregorianCalendar
+import java.time.LocalDate
+
+if (input) {
+    LocalDate date = LocalDate.parse(input as CharSequence)
+
+    return DatatypeFactory.newInstance().newXMLGregorianCalendar(
+            date.getYear(),
+            date.getMonthValue(),
+            date.getDayOfMonth(),
+            0,
+            0,
+            0,
+            0,
+            DatatypeConstants.FIELD_UNDEFINED
+    )
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>$focus/activation/validFrom</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:employment</ref>
+                <description>Typ pracovního poměru</description>
+                <inbound>
+                    <name>Typ zaměstnání</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/employment</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:ppvType</ref>
+                <description>Typ pracovního poměru (PPV typ)</description>
+                <inbound>
+                    <name>Typ PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/ppvType</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:ppvLocality</ref>
+                <description>Lokalita pracovního poměru</description>
+                <inbound>
+                    <name>Lokalita PPV</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/ppvLocality</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:and>
+                                <q:equal>
+                                    <q:path>extension/personIdentifier</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:personIdentifier</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>identifier</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:ppvIdentifier</path>
+                                    </expression>
+                                </q:equal>
+                            </q:and>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <defaultSettings>
+                    <objectTemplateRef oid="0c004d9e-e498-4fb6-b511-efe502a37eae"/>
+                </defaultSettings>
+                <reaction>
+                    <name>linked</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <unlink>
+                            <name>unlink</name>
+                        </unlink>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <link>
+                            <name>link</name>
+                        </link>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <addFocus>
+                            <name>add-focus</name>
+                        </addFocus>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+
+        <!-- Org Unit -->
+        <objectType>
+            <objectClass>ri:CustomOrgUnitObjectClass</objectClass>
+            <intent>organizacnijednotka</intent>
+            <kind>entitlement</kind>
+            <displayName>Organizační jednotka</displayName>
+            <description>Typ objektu pro organizační jednotky v systému EKLIS</description>
+            <focus>
+                <type>OrgType</type>
+            </focus>
+            <attribute>
+                <ref>ri:orgUnitId</ref>
+                <description>ID organizační jednotky</description>
+                <inbound>
+                    <name>ID org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/identifier</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superiorOrgUnitId</ref>
+                <description>ID nadřízené organizační jednotky</description>
+                <inbound>
+                    <name>ID nadřízené org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superiorOrgUnitId</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superiorOrgUnitName</ref>
+                <description>Název nadřízené organizační jednotky</description>
+                <inbound>
+                    <name>Nadřízená org. jednotka</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superiorOrgUnitName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:orgUnitName</ref>
+                <description>Název organizační jednotky</description>
+                <inbound>
+                    <name>Název org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/displayName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:orgUnitCode</ref>
+                <description>Kód organizační jednotky</description>
+                <inbound>
+                    <name>Kód org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/orgUnitCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>orgUnitValidFrom</ref>
+                <description>Čas začátku platnosti organizační jednotky</description>
+                <inbound>
+                    <name>Začátek platnosti</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeFactory
+import javax.xml.datatype.DatatypeConstants
+import javax.xml.datatype.XMLGregorianCalendar
+import java.time.LocalDate
+
+if (input) {
+    LocalDate date = LocalDate.parse(input as CharSequence)
+
+    return DatatypeFactory.newInstance().newXMLGregorianCalendar(
+            date.getYear(),
+            date.getMonthValue(),
+            date.getDayOfMonth(),
+            0,
+            0,
+            0,
+            0,
+            DatatypeConstants.FIELD_UNDEFINED
+    )
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>$focus/activation/validFrom</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superiorOrgUnitCode</ref>
+                <description>Kód nadřízené organizační jednotky</description>
+                <inbound>
+                    <name>Kód nadřízené org. jednotky</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superiorOrgUnitCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:and>
+                                <q:equal>
+                                    <q:path>identifier</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:orgUnitId</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>extension/orgUnitCode</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:orgUnitCode</path>
+                                    </expression>
+                                </q:equal>
+                            </q:and>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <defaultSettings>
+                    <objectTemplateRef oid="b368aedf-6817-4d46-a921-07cacb47481f"/>
+                </defaultSettings>
+                <reaction>
+                    <name>linked</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <unlink>
+                            <name>unlink</name>
+                        </unlink>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <link>
+                            <name>link</name>
+                        </link>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <addFocus>
+                            <name>add-focus</name>
+                        </addFocus>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+
+        <!-- Work Place -->
+        <objectType>
+            <objectClass>ri:CustomWorkPlaceObjectClass</objectClass>
+            <intent>pracovnimisto</intent>
+            <kind>entitlement</kind>
+            <displayName>Funkční místo</displayName>
+            <description>Typ objektu pro funkční místa v systému EKLIS</description>
+            <focus>
+                <type>OrgType</type>
+            </focus>
+            <attribute>
+                <ref>ri:workPlaceCode</ref>
+                <description>Kód funkčního místa</description>
+                <inbound>
+                    <name>Kód funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/workPlaceCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superiorWorkPlaceCode</ref>
+                <description>Kód nadřízeného funkčního místa</description>
+                <inbound>
+                    <name>Kód nadř. funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superiorWorkPlaceCode</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:workPlaceName</ref>
+                <description>Název funkčního místa</description>
+                <inbound>
+                    <name>Název funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/displayName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:workPlaceValidFrom</ref>
+                <description>Čas začátku platnosti funkčního místa</description>
+                <inbound>
+                    <name>Začátek platnosti</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeFactory
+import javax.xml.datatype.DatatypeConstants
+import javax.xml.datatype.XMLGregorianCalendar
+import java.time.LocalDate
+
+if (input) {
+    LocalDate date = LocalDate.parse(input as CharSequence)
+
+    return DatatypeFactory.newInstance().newXMLGregorianCalendar(
+            date.getYear(),
+            date.getMonthValue(),
+            date.getDayOfMonth(),
+            0,
+            0,
+            0,
+            0,
+            DatatypeConstants.FIELD_UNDEFINED
+    )
+} else {
+    return null
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>$focus/activation/validFrom</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superiorWorkPlaceName</ref>
+                <description>Název nadřízeného funkčního místa</description>
+                <inbound>
+                    <name>Nadř. funkční místo</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superiorWorkPlaceName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:workPlaceId</ref>
+                <description>ID funkčního místa</description>
+                <inbound>
+                    <name>ID funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/identifier</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:superiorWorkPlaceId</ref>
+                <description>ID nadřízeného funkčního místa</description>
+                <inbound>
+                    <name>ID nadř. funkčního místa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/superiorWorkPlaceId</path>
+                    </target>
+                </inbound>
+            </attribute>
+
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:and>
+                                <q:equal>
+                                    <q:path>identifier</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:workPlaceId</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>extension/workPlaceCode</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:workPlaceCode</path>
+                                    </expression>
+                                </q:equal>
+                            </q:and>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <defaultSettings>
+                    <objectTemplateRef oid="6c2ceafe-8a4e-49f9-96d9-0eb29a626f12"/>
+                </defaultSettings>
+                <reaction>
+                    <name>linked</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <unlink>
+                            <name>unlink</name>
+                        </unlink>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <link>
+                            <name>link</name>
+                        </link>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                        <addFocus>
+                            <name>add-focus</name>
+                        </addFocus>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                    <actions>
+                        <synchronize>
+                            <synchronize>true</synchronize>
+                        </synchronize>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+    </schemaHandling>
+    <capabilities/>
+</resource>

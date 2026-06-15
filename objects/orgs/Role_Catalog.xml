@@ -1,0 +1,574 @@
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+         xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+         xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+         xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+         xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+         xmlns:ami="http://ami.cz/xml/ns/orgExtension"
+         xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+         xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+         xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <org oid="$(midpoint.kr.ou.katalogRoli.oid)">
+        <name>Katalog rolí</name>
+        <displayName>Katalog rolí</displayName>
+        <description>Organizační kořen katalogu rolí a jejich správy</description>
+        <documentation>Obsahuje hierarchickou strukturu pro organizaci a správu rolí v systému. Sdružuje kategorie rolí: Aplikační role (pro přístupy v konkrétním systému), Účty v koncových systémech (pro správu účtů v offline systémech), Autorizační role (pro bezpečnostní oprávnění), IdM role (role specifické pro identitní management), Meta role (pro kategorizaci a seskupování) a eDirectory (role z LDAP systému). Využívá se pro uživatelsky přehlednou správu přístupů.</documentation>
+        <c:displayOrder>2000</c:displayOrder>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.aplikacniRole.oid)">
+        <name>Aplikační role</name>
+        <displayName>Aplikační role</displayName>
+        <description>Organizační kategorie pro aplikační role v konkrétních systémech</description>
+        <documentation>Sdružuje role určené pro přístupy do konkrétních aplikací a koncových systémů. Pod touto kategorií jsou organizovány role pro jednotlivé aplikace jako eDirectory, OpenVPN, EPS, EZS, Zimbra e-mail a další systémy spravované v rámci IdM. Aplikační role umožňují přiřazovat uživatelům konkrétní oprávnění ve specifických aplikacích.</documentation>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.katalogRoli.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.uctyVKS.oid)">
+        <name>Účty v koncových systémech</name>
+        <displayName>Účty v koncových systémech</displayName>
+        <description>Organizační kategorie pro správu účtů v koncových systémech</description>
+        <documentation>Sdružuje role spravující uživatelské účty v jednotlivých koncových systémech. Tyto role zajišťují automatické zakládání, údržbu a rušení uživatelských účtů na cílových zdrojích dat. Patří sem zejména role typu "LR" (Linked Roles) pro propojení uživatele s konkrétním účtem v systémech eDirectory, Zimbra a dalších.</documentation>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.katalogRoli.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.authRole.oid)">
+        <name>Autorizační role</name>
+        <displayName>Autorizační role</displayName>
+        <description>Organizační kategorie pro autorizační role a bezpečnostní oprávnění</description>
+        <documentation>Sdružuje role definující bezpečnostní oprávnění a autorizační pravidla v systému. Tyto role řídí, jaké operace mohou uživatelé vykonávat v rámci IdM systému a koncových aplikací. Zahrnuje role pro správce, administrátory a běžné uživatele s různými úrovněmi oprávnění.</documentation>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.katalogRoli.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.idmRole.oid)">
+        <name>IdM role</name>
+        <displayName>IdM role</displayName>
+        <description>Organizační kategorie pro role identitního managementu</description>
+        <documentation>Sdružuje role specifické pro identitní management (IdM). Obsahuje základní role pro správu identit a oprávnění v rámci platformy MidPoint. Tyto role definují základní funkcionalitu uživatelů v IdM systému, například základní uživatelské role a role pro interní uživatele.</documentation>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.katalogRoli.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.metaRole.oid)">
+        <name>Meta role</name>
+        <displayName>Meta role</displayName>
+        <description>Organizační kategorie pro meta role sloužící k seskupování</description>
+        <documentation>Sdružuje meta role, které slouží jako kontejnery pro kategorizaci a seskupování dalších rolí. Meta role umožňují efektivní správu skupin příbuzných rolí a jejich společnou konfiguraci. Využívají se zejména pro hromadné přiřazování oprávnění a definici dědičnosti mezi rolemi.</documentation>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.katalogRoli.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.authRole.oid)">
+        <name>Auth role</name>
+        <displayName>Autorizační role</displayName>
+        <description>Organizační kategorie pro autorizační role (duplikát)</description>
+        <documentation>Druhý záznam pro autorizační role se stejným OID jako předchozí kategorie. Sdružuje role definující bezpečnostní oprávnění a autorizační pravidla v systému.</documentation>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.katalogRoli.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.ed.oid)">
+        <name>eDirectory</name>
+        <displayName>eDirectory</displayName>
+        <description>Organizační kategorie pro aplikační role z LDAP systému eDirectory</description>
+        <documentation>Sdružuje aplikační role pocházející z LDAP systému eDirectory. Tyto role jsou automaticky synchronizovány z eDirectory skupin a slouží pro správu přístupů ke zdrojům spravovaným v eDirectory. Každá role v této kategorii odpovídá jedné skupině v eDirectory (organizační jednotka "ou=groups,o=npsumava").</documentation>
+
+        <!--<extension>
+            <ami:podTyp>ed-group-ou</ami:podTyp>
+        </extension>-->
+
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+
+        <identifier>ou=groups,o=npsumava</identifier>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <!-- Organizace pro role z offline systemu, docasne vypinam, jelikoz nebyla zadna zminka o rolich v offline resourcech v analyze -->
+    <!-- <org oid="$(midpoint.kr.ou.openVpn.oid)">
+        <name>OpenVPN</name>
+        <displayName>OpenVPN</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.eps.oid)">
+        <name>EPS</name>
+        <displayName>EPS</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.ezs.oid)">
+        <name>EZS</name>
+        <displayName>EZS</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.esaDb.oid)">
+        <name>EsaDB</name>
+        <displayName>EsaDB</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.iczespis.oid)">
+        <name>ICZ-e-spis</name>
+        <displayName>ICZ e-spis – spisová služba</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.nextCloud.oid)">
+        <name>NextCloud</name>
+        <displayName>Next Cloud</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.certifikaty.oid)">
+        <name>certifikatytokeny</name>
+        <displayName>Certifikáty/Tokeny</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.zimbra.oid)">
+        <name>zimbra-email</name>
+        <displayName>Zimbra e-mail</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.eklisoffline.oid)">
+        <name>Eklis</name>
+        <displayName>Eklis</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.evidenceklicu.oid)">
+        <name>evidenceklicu</name>
+        <displayName>Evidence klíčů</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.lesis.oid)">
+        <name>lesis</name>
+        <displayName>Lesis</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.telustredna.oid)">
+        <name>telustredna</name>
+        <displayName>Telefonní ústředna</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.nennipezcz.oid)">
+        <name>nennipezcz</name>
+        <displayName>nen.nipez.cz</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.jipkass.oid)">
+        <name>jipkass</name>
+        <displayName>JIP/KASS</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.mps2014.oid)">
+        <name>mps2014</name>
+        <displayName>MPS2014</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.piwigo.oid)">
+        <name>piwigo</name>
+        <displayName>Piwigo</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.isds.oid)">
+        <name>isds</name>
+        <displayName>ISDS</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.ndop.oid)">
+        <name>ndop</name>
+        <displayName>NDOP</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.yamaco.oid)">
+        <name>yamaco</name>
+        <displayName>YAMACO</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.geoportaltmapy.oid)">
+        <name>geoportaltmapy</name>
+        <displayName>Geoportal – T-mapy</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.nvrwonderex.oid)">
+        <name>nvrwonderex</name>
+        <displayName>NVR Wonderex</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+
+    <org oid="$(midpoint.kr.ou.knihaudalosti.oid)">
+        <name>knihaudalosti</name>
+        <displayName>Kniha událostí</displayName>
+        <assignment>
+            <targetRef oid="$(midpoint.kr.ou.aplikacniRole.oid)"
+                       type="c:OrgType" />
+        </assignment>
+        <assignment>
+            <targetRef
+                    oid="92000009-7e06-4264-ac48-cb1a1f24e9eb"
+                    relation="org:default"
+                    type="c:ArchetypeType" />
+        </assignment>
+        <indestructible>true</indestructible>
+        <requestable>false</requestable>
+        <delegable>false</delegable>
+    </org>
+-->
+
+</objects>

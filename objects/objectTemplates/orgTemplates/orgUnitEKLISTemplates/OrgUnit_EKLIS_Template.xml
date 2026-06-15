@@ -1,0 +1,15 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="29088166-cab1-496f-afb3-dc68eebbc702">
+    <name>Organizační jednotka EKLIS: Šablona</name>
+    <description>Šablona pro organizační jednotky v systému EKLIS</description>
+    <documentation>Specifická šablona pro organizační jednotky pocházející z EKLIS systému.
+Obsahuje mapování a transformace specifické pro EKLIS, včetně synchronizace dat a kalibraci s lokálními atributy.</documentation>
+
+</objectTemplate>

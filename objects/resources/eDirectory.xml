@@ -1,0 +1,1401 @@
+<resource
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:apti="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="5d1489a2-3382-4924-84b0-b2a96f5f2a40">
+    <name>eDirectory</name>
+    <description>Zdroj dat pro systém eDirectory</description>
+    <documentation>Tento zdroj dat se spojuje s adresářem eDirectory a zpracovává informace o uživatelích (pracovnících a externistech) a skupinách.</documentation>
+
+    <connectorRef type="c:ConnectorType">
+        <filter>
+            <q:text>connectorType = 'com.evolveum.polygon.connector.ldap.LdapConnector' and connectorVersion = '3.7.5'
+            </q:text>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration
+            xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3">
+        <icfc:resultsHandlerConfiguration>
+            <icfc:enableNormalizingResultsHandler>false</icfc:enableNormalizingResultsHandler>
+            <icfc:enableFilteredResultsHandler>false</icfc:enableFilteredResultsHandler>
+            <icfc:filteredResultsHandlerInValidationMode>false</icfc:filteredResultsHandlerInValidationMode>
+            <icfc:enableCaseInsensitiveFilter>false</icfc:enableCaseInsensitiveFilter>
+            <icfc:enableAttributesToGetSearchResultsHandler>false</icfc:enableAttributesToGetSearchResultsHandler>
+        </icfc:resultsHandlerConfiguration>
+        <icfc:configurationProperties xmlns:gen404="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector">
+            <gen404:host>$(resource.eDir.host)</gen404:host>
+            <gen404:port>$(resource.eDir.port)</gen404:port>
+            <gen404:connectionSecurity>$(resource.eDir.connectionSecurity)</gen404:connectionSecurity>
+            <gen404:bindDn>$(resource.eDir.user)</gen404:bindDn>
+            <gen404:bindPassword>
+                <t:encryptedData>
+                    <t:encryptionMethod>
+                        <t:algorithm xmlns="http://prism.evolveum.com/xml/ns/public/types-3">http://www.w3.org/2001/04/xmlenc#aes256-cbc</t:algorithm>
+                    </t:encryptionMethod>
+                    <t:keyInfo>
+                        <t:keyName>$(midpoint.password.keyInfo.keyName)</t:keyName>
+                    </t:keyInfo>
+                    <t:cipherData>
+                        <t:cipherValue>$(resource.eDir.password.cipherValue)</t:cipherValue>
+                    </t:cipherData>
+                </t:encryptedData>
+            </gen404:bindPassword>
+            <gen404:allowUntrustedSsl>$(resource.eDir.allowUntrustedSsl)</gen404:allowUntrustedSsl>
+            <gen404:baseContext>$(resource.eDir.baseContext)</gen404:baseContext>
+            <gen404:passwordAttribute>$(resource.eDir.passwordAttribute)</gen404:passwordAttribute>
+            <gen404:pagingStrategy>$(resource.eDir.pagingStrategy)</gen404:pagingStrategy>
+            <gen404:useTreeDelete>$(resource.eDir.useTreeDelete)</gen404:useTreeDelete>
+            <gen404:allowUntrustedSsl>$(resource.eDir.allowUntrustedSsl)</gen404:allowUntrustedSsl>
+            <gen404:uidAttribute>$(resource.eDir.uidAttribute)</gen404:uidAttribute>
+            <gen404:operationalAttributes>$(resource.eDir.operationalAttributes)</gen404:operationalAttributes>
+            <gen404:operationalAttributes>groupMembership</gen404:operationalAttributes>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+    <schema>
+        <generationConstraints>
+            <generateObjectClass>ri:inetOrgPerson</generateObjectClass>
+            <generateObjectClass>ri:organizationalPerson</generateObjectClass>
+            <generateObjectClass>ri:Person</generateObjectClass>
+            <generateObjectClass>ri:ndsLoginProperties</generateObjectClass>
+            <generateObjectClass>ri:posixAccount</generateObjectClass>
+            <generateObjectClass>ri:organizationalUnit</generateObjectClass>
+            <generateObjectClass>ri:groupOfNames</generateObjectClass>
+        </generationConstraints>
+    </schema>
+
+    <schemaHandling>
+        <!-- Abstraktni typ Uzivatel -->
+        <objectType>
+            <kind>account</kind>
+            <intent>general</intent>
+            <displayName>Abstraktní Uživatel</displayName>
+            <abstract>true</abstract>
+            <description>Abstraktní typ objektu definující základní vlastnosti uživatelů v eDirectory</description>
+
+            <focus>
+                <type>UserType</type>
+            </focus>
+
+            <attribute>
+                <ref>ri:dn</ref>
+                <displayName>DN</displayName>
+                <description>Distinguished Name - jednoznačný identifikátor objektu v adresáři</description>
+                <matchingRule>stringIgnoreCase</matchingRule>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Rozlišující jméno</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <c:path>$focus/name</c:path>
+                    </source>
+                    <source>
+                        <c:path>$focus/fullName</c:path>
+                    </source>
+                    <source>
+                        <c:path>$focus/activation/effectiveStatus</c:path>
+                    </source>
+                    <source>
+                        <c:path>$focus/activation/administrativeStatus</c:path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.ActivationStatusType
+
+if (focus) {
+    def baseContext = '$(resource.eDir.baseContext)'
+    def usersDefaultContext = '$(resource.eDir.users)'
+    def disabledContext = '$(resource.eDir.disabledContext)'
+
+    def isDisabled = [effectiveStatus, administrativeStatus]?.any {
+        it?.equals(ActivationStatusType.DISABLED) || it?.equals(ActivationStatusType.ARCHIVED)
+    }
+
+    if (isDisabled) {
+        return basic.composeDnWithSuffix('cn', name, [disabledContext, usersDefaultContext, baseContext]?.join(','))
+    }
+
+    return basic.composeDnWithSuffix('cn', name, [usersDefaultContext, baseContext]?.join(','))
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:givenName</ref>
+                <displayName>Jméno</displayName>
+                <description>Křestní jméno uživatele</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Křestní jméno</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/givenName</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:sn</ref>
+                <displayName>Příjmení</displayName>
+                <description>Příjmení (rodné jméno) uživatele</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Příjmení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/familyName</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:displayName</ref>
+                <description>Zobrazované jméno uživatele</description>
+                <outbound>
+                    <name>Zobrazované jméno</name>
+                    <source>
+                        <path>$focus/fullName</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:mail</ref>
+                <description>E-mailová adresa uživatele</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Emailová adresa</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/emailAddress</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:loginExpirationTime</ref>
+                <description>Čas vypršení platnosti účtu (deaktivace)</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Čas vypršení přihlášení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeConstants
+
+
+if (validTo == null) return null
+
+def x = validTo.clone()
+
+if (x.timezone == DatatypeConstants.FIELD_UNDEFINED) {
+    x.timezone = 0 // UTC
+}
+
+x.millisecond = DatatypeConstants.FIELD_UNDEFINED  // avoid ".000" vs "no fraction" churn
+
+return x
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <source>
+                        <path>$focus/activation/validTo</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:co</ref>
+                <description>Úplný název země</description>
+                <outbound>
+                    <name>Země</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/country</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:c</ref>
+                <description>Kód země (ISO 3166-1 alpha-2)</description>
+                <outbound>
+                    <name>Kód země</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/countryCode</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:personalTitle</ref>
+                <description>Ústav či titul před jménem (např. Dr., Prof.)</description>
+                <outbound>
+                    <name>Osobní titul</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/honorificPrefix</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:personalTitle2</ref>
+                <description>Druhý titul či ústav za jménem</description>
+                <outbound>
+                    <name>Osobní titul 2</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/honorificSuffix</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:loginActivationTime</ref>
+                <description>Čas aktivace účtu (od kdy je účet aktivní)</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Čas aktivace přihlášení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import javax.xml.datatype.DatatypeConstants
+
+
+if (validFrom == null) return null
+
+def x = validFrom.clone()
+
+if (x.timezone == DatatypeConstants.FIELD_UNDEFINED) {
+    x.timezone = 0 // UTC
+}
+
+x.millisecond = DatatypeConstants.FIELD_UNDEFINED  // avoid ".000" vs "no fraction" churn
+
+return x
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                    <source>
+                        <path>$focus/activation/validFrom</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:employeeType</ref>
+                <description>Typ zaměstnance (např. zaměstnanec, externista)</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Typ zaměstnance</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/podTyp</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:uid</ref>
+                <description>Jednoznačný identifikátor uživatele</description>
+                <outbound>
+                    <name>ID uživatele</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/name</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:cn</ref>
+                <description>Běžné jméno (Common Name) - zpravidla login/username</description>
+                <outbound>
+                    <name>Běžné jméno</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/name</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:fullName</ref>
+                <description>Úplné jméno uživatele (křestní jméno + příjmení)</description>
+                <outbound>
+                    <name>Celé jméno</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/fullName</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:department</ref>
+                <displayName>Název střediska/oddělení/odboru/úseku</displayName>
+                <description>Název organizační jednotky, kde je uživatel zaměstnán</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Oddělení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainOrgUnitRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+if (!ppvMainOrgUnitRef) return null
+
+OrgType mainOrgUnit = midpoint.resolveReference(ppvMainOrgUnitRef)
+
+if (!mainOrgUnit) return null
+
+return mainOrgUnit?.getDisplayName()?.toString()
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:departmentNumber</ref>
+                <displayName>Číslo střediska/oddělení/odboru/úseku</displayName>
+                <description>Interní číslo (kód) organizační jednotky</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Číslo oddělení</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainOrgUnitRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (!ppvMainOrgUnitRef) return null
+
+OrgType ppvMainOrgUnit = midpoint.resolveReference(ppvMainOrgUnitRef)
+if (!ppvMainOrgUnit) return null
+
+String departmentNumber = basic.getExtensionPropertyValue(ppvMainOrgUnit, 'orgUnitCode')?.toString()
+if (!departmentNumber || departmentNumber.isEmpty()) return null
+
+return departmentNumber
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <credentials>
+                <password>
+                    <outbound>
+                        <strength>weak</strength>
+                        <source>
+                            <path>$focus/credentials/password/value</path>
+                        </source>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[return mzpUtils.execute("generateResetPassword", ["focus": focus])
+]]>
+								</code>
+                            </script>
+                        </expression>
+                        <condition>
+                            <script>
+                                <code>
+<![CDATA[def pwd = [(value ? basic.decrypt(value) : null)]?.find {
+    !basic.isEmpty(it)
+}
+
+return (!pwd && operation?.equals('add')) as Boolean
+]]>
+								</code>
+                            </script>
+                        </condition>
+                    </outbound>
+                    <outbound>
+                        <strength>normal</strength>
+                        <source>
+                            <path>$focus/credentials/password/value</path>
+                        </source>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[def pwd = [(value ? basic.decrypt(value) : null)]?.find {
+    !basic.isEmpty(it)
+}
+
+return pwd
+]]>
+								</code>
+                            </script>
+                        </expression>
+                    </outbound>
+                </password>
+            </credentials>
+
+            <activation>
+                <administrativeStatus>
+                    <outbound>
+                        <strength>strong</strength>
+                        <source>
+                            <path>$focus/activation/administrativeStatus</path>
+                        </source>
+                        <source>
+                            <path>$focus/activation/effectiveStatus</path>
+                        </source>
+                        <expression>
+                            <script>
+                                <code>
+                                    return (administrativeStatus ?: effectiveStatus)
+                                </code>
+                            </script>
+                        </expression>
+                    </outbound>
+                </administrativeStatus>
+                <existence>
+                    <outbound>
+                        <strength>weak</strength>
+                        <expression>
+                            <path>$focusExists</path>
+                        </expression>
+                    </outbound>
+                </existence>
+            </activation>
+
+            <synchronization>
+                <defaultSettings>
+                    <limitPropagation>false</limitPropagation>
+                </defaultSettings>
+                <reaction>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <link/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <unlink/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                </reaction>
+            </synchronization>
+        </objectType>
+
+        <!-- Abstraktni typ Skupina -->
+        <objectType>
+            <kind>entitlement</kind>
+            <intent>general</intent>
+            <displayName>Abstraktní Skupina</displayName>
+            <abstract>true</abstract>
+            <focus>
+                <type>RoleType</type>
+            </focus>
+
+            <attribute>
+                <ref>ri:dn</ref>
+                <displayName>DN</displayName>
+                <description>Distinguished Name - jednoznačný identifikátor skupiny v adresáři</description>
+                <inbound>
+                    <name>RJ na Identifikátor</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/identifier</path>
+                    </target>
+                </inbound>
+                <inbound>
+                    <name>RJ na Jméno</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/name</path>
+                    </target>
+                </inbound>
+                <inbound>
+                    <name>RJ na Typ</name>
+                    <strength>strong</strength>
+                    <expression>
+                        <value>edir-group</value>
+                    </expression>
+                    <target>
+                        <path>$focus/extension/podTyp</path>
+                    </target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:cn</ref>
+                <displayName>Common name</displayName>
+                <description>Běžné jméno skupiny</description>
+                <inbound>
+                    <name>BJ na Zobrazované jméno</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/displayName</path>
+                    </target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:description</ref>
+                <displayName>Popis</displayName>
+                <description>Textový popis skupiny</description>
+                <inbound>
+                    <name>Popis na Popis</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/description</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:eMailAddress</ref>
+                <description>E-mailová adresa skupiny</description>
+                <inbound>
+                    <name>Emailová adresa na Email</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/emailAddress</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:creatorsName</ref>
+                <description>DN uživatele, který skupinu vytvořil</description>
+                <inbound>
+                    <name>Jméno tvůrce na Rozšíření</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>$focus/extension/creatorsName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:equal>
+                                <q:matching>stringIgnoreCase</q:matching>
+                                <q:path>c:identifier</q:path>
+                                <expression>
+                                    <path>$projection/attributes/ri:dn</path>
+                                </expression>
+                            </q:equal>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+
+            <synchronization>
+                <reaction>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <link/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <addFocus/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions>
+                        <deleteFocus/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <situation>disputed</situation>
+                </reaction>
+            </synchronization>
+        </objectType>
+
+        <!-- ZAM/DPC/DPP -->
+        <objectType>
+            <kind>account</kind>
+            <intent>internal</intent>
+            <displayName>Pracovník</displayName>
+            <super>
+                <kind>account</kind>
+                <intent>general</intent>
+            </super>
+            <default>true</default>
+
+            <delineation>
+                <objectClass>ri:inetOrgPerson</objectClass>
+                <auxiliaryObjectClass>ri:posixAccount</auxiliaryObjectClass>
+                <baseContext>
+                    <objectClass>ri:organizationalUnit</objectClass>
+                    <filter>
+                        <q:equal>
+                            <q:path>attributes/dn</q:path>
+                            <q:value>$(resource.eDir.users),$(resource.eDir.baseContext)</q:value>
+                        </q:equal>
+                    </filter>
+                </baseContext>
+            </delineation>
+
+            <attribute>
+                <ref>ri:employeeStatus</ref>
+                <description>Stav zaměstnance (TRUE/FALSE)</description>
+                <outbound>
+                    <name>Stav zaměstnance</name>
+                    <source>
+                        <path>$focus/activation/effectiveStatus</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.ActivationStatusType
+
+return effectiveStatus?.equals(ActivationStatusType.ENABLED) ? "TRUE" : "FALSE"
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:title</ref>
+                <description>Pracovní pozice zaměstnance</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Pracovní pozice</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import javax.xml.namespace.QName
+
+
+if (!ppvMainRef) return null
+
+def ppvMainRole = midpoint.resolveReference(ppvMainRef)
+
+if (!ppvMainRole) return null
+
+String workPlaceDescription = basic.getExtensionPropertyValue(ppvMainRole, new QName("http://ami.cz/xml/ns/roleExtension", 'workPlaceDescription'))?.toString()
+
+if (!workPlaceDescription || workPlaceDescription.isEmpty() || workPlaceDescription?.isBlank()) return null
+
+return workPlaceDescription
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:telephoneNumber</ref>
+                <description>Pevná linka zaměstnance</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Telefonní číslo</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/pevnaLinka</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:mobile</ref>
+                <description>Mobilní číslo zaměstnance</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Mobilní číslo</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/telephoneNumber</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:roomNumber</ref>
+                <description>Číslo kanceláře/místnosti zaměstnance</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Číslo místnosti</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/roomNumber</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:company</ref>
+                <description>Nadřízená organizační jednotka (společnost)</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Společnost</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainOrgUnitRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import javax.xml.namespace.QName
+
+
+if (!ppvMainOrgUnitRef) return null
+
+OrgType mainOrgUnit = midpoint.resolveReference(ppvMainOrgUnitRef)
+
+if (!mainOrgUnit) return null
+
+String superiorOrgUnitName = basic.getExtensionPropertyValue(mainOrgUnit, new QName("http://ami.cz/xml/ns/orgExtension", 'superiorOrgUnitName'))
+
+if (!superiorOrgUnitName || superiorOrgUnitName.isBlank() || superiorOrgUnitName.isEmpty()) return null
+
+return superiorOrgUnitName
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:employeeID</ref>
+                <displayName>Identifikační číslo</displayName>
+                <description>Jedinečné identifikační číslo zaměstnance</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>ID zaměstnance</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/id</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:gidNumber</ref>
+                <description>Číslo skupiny pro systém POSIX</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Číslo skupiny</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/id</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:uidNumber</ref>
+                <description>Číslo uživatele pro systém POSIX</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Číslo uživatele</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/id</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:homeDirectory</ref>
+                <description>Domovský adresář uživatele</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Domovský adresář</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/homeDirectory</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:jobCode</ref>
+                <description>Kód pracovní pozice</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Kód pozice</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainRef</path>
+                    </source>
+                    <source>
+                        <path>$focus/personalNumber</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (!ppvMainRef) return null
+
+RoleType ppvMain = midpoint.resolveReference(ppvMainRef)
+if (!ppvMain) return null
+
+Boolean isPrimaryEmployment = basic.getExtensionPropertyValue(ppvMain, 'isPrimaryEmployment')?.toString()?.equals("true")
+if (!personalNumber || !isPrimaryEmployment) return null
+
+return personalNumber
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:manager</ref>
+                <displayName>Přímý nadřízený</displayName>
+                <description>DN přímého nadřízeného zaměstnance</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>Nadřízený</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.prism.query.ObjectQuery
+import static com.evolveum.midpoint.schema.GetOperationOptions.createNoFetchCollection
+
+
+def NS_USER_EXT = 'http://ami.cz/xml/ns/userExtension'
+def NS_ROLE_EXT = 'http://ami.cz/xml/ns/roleExtension'
+
+if (!ppvMainRef) return null
+
+RoleType mainPpvRole = midpoint.resolveReference(ppvMainRef)
+if (!mainPpvRole) return null
+
+String managerId = basic.getExtensionPropertyValue(mainPpvRole, new QName(NS_ROLE_EXT, 'superior'))
+if (!managerId) return null
+
+ObjectQuery managerQuery = midpoint.prismContext.queryFor(UserType.class).item(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'id')).eq(managerId).build()
+UserType manager = midpoint.repositoryService.searchObjects(UserType.class, managerQuery, createNoFetchCollection(), midpoint.getCurrentResult())?.getFirst()?.asObjectable()
+
+if (!manager) return null
+
+EDIR_OID='5d1489a2-3382-4924-84b0-b2a96f5f2a40'
+
+Boolean managerHasLinkedProjection = mzpUtils.execute("hasLinkedAccount", ["focus": manager, "resourceOid": EDIR_OID])
+
+if (!managerHasLinkedProjection) return null
+
+ShadowType managerProjection = midpoint.getLinkedShadow(manager, EDIR_OID)
+
+if (!managerProjection) return null
+
+return managerProjection?.getName()?.toString()
+
+def managerDn = basic.composeDnWithSuffix('CN', "nps${managerId?.toString()}", ['$(resource.eDir.users)', '$(resource.eDir.baseContext)']?.join(','))
+log.info("DEBUG ri:manager outbound mapping: managerDn = ${managerDn}")
+return managerDn
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:l</ref>
+                <description>Lokalita/město (Locality)</description>
+                <outbound>
+                    <name>Lokalita</name>
+                    <source>
+                        <path>$focus/extension/ppvMainRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+if (!ppvMainRef) return null
+
+RoleType mainPpvRole = midpoint.resolveReference(ppvMainRef)
+if (!mainPpvRole) return null
+
+String ppvLocality = basic.getExtensionPropertyValue(mainPpvRole, 'ppvLocality')
+if (!ppvLocality) return null
+
+return ppvLocality
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:isManager</ref>
+                <displayName>Je vedoucí?</displayName>
+                <description>Indikátor, zda je zaměstnanec vedoucím</description>
+                <outbound>
+                    <name>Je vedoucí</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/ppvMainRef</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+if (!ppvMainRef) return null
+
+RoleType mainPpvRole = midpoint.resolveReference(ppvMainRef)
+if (!mainPpvRole) return null
+
+String ppvIsManager = basic.getExtensionPropertyValue(mainPpvRole, 'isManager')
+if (!ppvIsManager) return null
+
+return Boolean.parseBoolean(ppvIsManager)
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:accessCardNumber</ref>
+                <displayName>Číslo přístupové karty</displayName>
+                <description>Číslo přístupové karty zaměstnance</description>
+                <outbound>
+                    <name>Číslo přístupové karty</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/accessCardNumber</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:eMailAddress</ref>
+                <displayName>E-mailové aliasy</displayName>
+                <description>Další emailové adresy zaměstnance</description>
+                <outbound>
+                    <name>Emailové aliasy</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/emailAliases</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:Language</ref>
+                <description>Preferovaný jazyk zaměstnance</description>
+                <outbound>
+                    <name>Jazyk</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/preferredLanguage</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:workforceID</ref>
+                <description>ID zaměstnance v systému workforce</description>
+                <outbound>
+                    <name>ID ze systému Workforce</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/extension/workforceID</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <association>
+                <c:ref>ri:eDirGroup</c:ref>
+                <displayName>Skupiny</displayName>
+                <tolerant>false</tolerant>
+                <kind>entitlement</kind>
+                <intent>group</intent>
+                <direction>subjectToObject</direction>
+                <associationAttribute>ri:groupMembership</associationAttribute>
+                <valueAttribute>ri:dn</valueAttribute>
+                <shortcutAssociationAttribute>ri:member</shortcutAssociationAttribute>
+                <shortcutValueAttribute>ri:dn</shortcutValueAttribute>
+                <explicitReferentialIntegrity>false</explicitReferentialIntegrity>
+            </association>
+
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:and>
+                                <q:equal>
+                                    <q:path>personalNumber</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:employeeID</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>fullName</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:fullName</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>name</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:uid</path>
+                                    </expression>
+                                </q:equal>
+                            </q:and>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+
+            <configuredCapabilities xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+                <cap:create>
+                    <cap:enabled>true</cap:enabled>
+                </cap:create>
+                <cap:update>
+                    <cap:enabled>true</cap:enabled>
+                </cap:update>
+                <cap:delete>
+                    <cap:enabled>false</cap:enabled>
+                </cap:delete>
+            </configuredCapabilities>
+        </objectType>
+
+        <!-- Ext -->
+        <objectType>
+            <kind>account</kind>
+            <intent>external</intent>
+            <displayName>Externista</displayName>
+            <super>
+                <kind>account</kind>
+                <intent>general</intent>
+            </super>
+
+            <delineation>
+                <objectClass>ri:inetOrgPerson</objectClass>
+                <baseContext>
+                    <objectClass>ri:organizationalUnit</objectClass>
+                    <filter>
+                        <q:equal>
+                            <q:path>attributes/dn</q:path>
+                            <q:value>$(resource.eDir.users),$(resource.eDir.baseContext)</q:value>
+                        </q:equal>
+                    </filter>
+                </baseContext>
+                <classificationCondition>
+                    <script>
+                        <code>
+<![CDATA[def employeeType = basic.stringify(basic.getPropertyValue(projection, 'attributes/employeeType'))?.toLowerCase()
+return (employeeType?.equals("externista"))
+]]>
+                        </code>
+                    </script>
+                </classificationCondition>
+            </delineation>
+
+            <attribute>
+                <ref>ri:employeeID</ref>
+                <displayName>Osobní číslo</displayName>
+                <description>Osobní číslo externisty</description>
+                <tolerant>false</tolerant>
+                <outbound>
+                    <name>ID zaměstnance</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/personalNumber</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:company</ref>
+                <description>Organizace/společnost externisty</description>
+                <outbound>
+                    <name>Společnost</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/organization</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:mobile</ref>
+                <description>Mobilní číslo externisty</description>
+                <outbound>
+                    <name>Mobilní číslo</name>
+                    <authoritative>true</authoritative>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$focus/telephoneNumber</path>
+                    </source>
+                </outbound>
+            </attribute>
+
+            <association>
+                <c:ref>ri:eDirGroup</c:ref>
+                <displayName>Skupiny</displayName>
+                <tolerant>false</tolerant>
+                <intolerantValuePattern>(.*),$(resource.eDir.groups),$(resource.eDir.baseContext)</intolerantValuePattern>
+                <kind>entitlement</kind>
+                <intent>group</intent>
+                <direction>subjectToObject</direction>
+                <associationAttribute>ri:groupMembership</associationAttribute>
+                <valueAttribute>ri:dn</valueAttribute>
+                <shortcutAssociationAttribute>ri:member</shortcutAssociationAttribute>
+                <shortcutValueAttribute>ri:dn</shortcutValueAttribute>
+                <explicitReferentialIntegrity>false</explicitReferentialIntegrity>
+            </association>
+
+            <correlation>
+                <correlators>
+                    <filter>
+                        <ownerFilter>
+                            <q:and>
+                                <q:equal>
+                                    <q:path>personalNumber</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:employeeID</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>fullName</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:fullName</path>
+                                    </expression>
+                                </q:equal>
+                                <q:equal>
+                                    <q:path>name</q:path>
+                                    <expression>
+                                        <path>$projection/attributes/ri:uid</path>
+                                    </expression>
+                                </q:equal>
+                            </q:and>
+                        </ownerFilter>
+                    </filter>
+                </correlators>
+            </correlation>
+
+            <configuredCapabilities xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+                <cap:create>
+                    <cap:enabled>true</cap:enabled>
+                </cap:create>
+                <cap:update>
+                    <cap:enabled>true</cap:enabled>
+                </cap:update>
+                <cap:delete>
+                    <cap:enabled>false</cap:enabled>
+                </cap:delete>
+            </configuredCapabilities>
+        </objectType>
+
+        <!-- Skupina -->
+        <objectType>
+            <kind>entitlement</kind>
+            <intent>group</intent>
+            <displayName>Skupina</displayName>
+            <super>
+                <kind>entitlement</kind>
+                <intent>general</intent>
+            </super>
+            <default>true</default>
+
+            <delineation>
+                <objectClass>ri:groupOfNames</objectClass>
+                <baseContext>
+                    <objectClass>ri:groupOfNames</objectClass>
+                    <filter>
+                        <q:equal>
+                            <q:matching>stringIgnoreCase</q:matching>
+                            <q:path>attributes/dn</q:path>
+                            <q:value>$(resource.eDir.groups),$(resource.eDir.baseContext)</q:value>
+                        </q:equal>
+                    </filter>
+                </baseContext>
+                <classificationCondition>
+                    <script>
+                        <code>
+<![CDATA[// nenacitame sam kontejner ve kterem lezi skupiny
+def eDirSuffixGroup = ',$(resource.eDir.groups),$(resource.eDir.baseContext)'?.toLowerCase()
+String distinguishedName = basic.stringify(basic.getPropertyValue(projection, 'attributes/dn'))
+
+return (distinguishedName?.toLowerCase()?.endsWith(eDirSuffixGroup))
+]]>
+                        </code>
+                    </script>
+                </classificationCondition>
+            </delineation>
+
+            <focus>
+                <type>RoleType</type>
+            </focus>
+
+            <synchronization>
+                <defaultSettings>
+                    <limitPropagation>false</limitPropagation>
+                    <objectTemplateRef oid="b6208f3d-5918-440b-985d-8baafe99ddea"
+                                       relation="org:default"
+                                       type="c:ObjectTemplateType"/>
+                </defaultSettings>
+            </synchronization>
+            <configuredCapabilities xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+                <cap:create>
+                    <cap:enabled>false</cap:enabled>
+                </cap:create>
+                <cap:update>
+                    <cap:enabled>false</cap:enabled>
+                </cap:update>
+                <cap:delete>
+                    <cap:enabled>false</cap:enabled>
+                </cap:delete>
+                <cap:activation>
+                    <cap:enabled>false</cap:enabled>
+                </cap:activation>
+            </configuredCapabilities>
+        </objectType>
+    </schemaHandling>
+
+    <capabilities>
+        <native
+                xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+            <cap:schema/>
+            <cap:liveSync/>
+            <cap:testConnection/>
+            <cap:create/>
+            <cap:update>
+                <cap:delta>true</cap:delta>
+                <cap:addRemoveAttributeValues>true</cap:addRemoveAttributeValues>
+            </cap:update>
+            <cap:delete>
+                <cap:enabled>false</cap:enabled>
+            </cap:delete>
+            <cap:script>
+                <cap:host>
+                    <cap:type>resource</cap:type>
+                </cap:host>
+                <cap:host>
+                    <cap:type>connector</cap:type>
+                </cap:host>
+            </cap:script>
+            <cap:credentials>
+                <cap:password>
+                    <cap:returnedByDefault>false</cap:returnedByDefault>
+                </cap:password>
+            </cap:credentials>
+            <cap:pagedSearch/>
+            <cap:read>
+                <cap:returnDefaultAttributesOption>true</cap:returnDefaultAttributesOption>
+            </cap:read>
+        </native>
+        <configured
+                xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+            <cap:activation>
+                <cap:enabled>true</cap:enabled>
+                <cap:status>
+                    <cap:attribute>ri:loginDisabled</cap:attribute>
+                    <cap:enableValue>false</cap:enableValue>
+                    <cap:disableValue>true</cap:disableValue>
+                </cap:status>
+            </cap:activation>
+            <cap:auxiliaryObjectClasses>
+                <cap:enabled>true</cap:enabled>
+            </cap:auxiliaryObjectClasses>
+        </configured>
+    </capabilities>
+
+    <consistency>
+        <connectorErrorCriticality>
+            <network>partial</network>
+            <security>partial</security>
+            <policy>partial</policy>
+        </connectorErrorCriticality>
+        <deadShadowRetentionPeriod>PT5M</deadShadowRetentionPeriod>
+    </consistency>
+</resource>

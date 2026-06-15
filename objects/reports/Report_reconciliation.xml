@@ -1,0 +1,194 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="a6f9655b-c51e-4f7a-8107-47c878f6a9c0">
+
+    <name>Rekonciliační report: stav rekonciliace</name>
+    <description>Zobrazuje stav rekonciliace uživatelů mezi IdM a Active Directory s možností filtrování podle synchronizační situace a záměru (external/internal) uživatelského účtu</description>
+    <documentation>Sestava stavu synchronizace účtů mezi midPointem a eDirectory s detaily o synchronizační situaci každého účtu (linked, unmatched, unlinked atd.) a jejich záměru (interní/externisté). Umožňuje identifikovat problémy se synchronizací a nekonzistence mezi systémy.</documentation>
+
+    <assignment>
+       <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <filter>
+                <q:and>
+                    <q:ref>
+                        <q:path>resourceRef</q:path>
+                        <q:value oid="5d1489a2-3382-4924-84b0-b2a96f5f2a40"/>
+                    </q:ref>
+                    <q:equal>
+                        <q:path>kind</q:path>
+                        <q:value>account</q:value>
+                    </q:equal>
+                    <q:equal>
+                        <q:path>synchronizationSituation</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$situation</path>
+                        </expression>
+                    </q:equal>
+                    <q:equal>
+                        <q:path>objectClass</q:path>
+                        <q:value>ri:inetOrgPerson</q:value>
+                    </q:equal>
+                    <q:equal>
+                        <q:path>intent</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$intent</path>
+                        </expression>
+                    </q:equal>
+                </q:and>
+            </filter>
+            <baseCollectionRef>
+                <collectionRef oid="00000000-0000-0000-0001-000000000008" relation="default" type="ObjectCollectionType"/>
+                <!-- All shadows -->
+            </baseCollectionRef>
+        </collection>
+        <view>
+            <identifier>default-shadow</identifier>
+            <column>
+                <name>nameColumn</name>
+                <path>name</path>
+                <display>
+                    <label>Identifikátor</label>
+                </display>
+            </column>
+            <column>
+                <name>resourceColumn</name>
+                <path>resourceRef</path>
+                <display>
+                    <label>Aplikace</label>
+                </display>
+                <previousColumn>nameColumn</previousColumn>
+            </column>
+            <column>
+                <name>kindColumn</name>
+                <path>kind</path>
+                <display>
+                    <label>Typ (kind)</label>
+                </display>
+                <previousColumn>resourceColumn</previousColumn>
+            </column>
+            <column>
+                <name>intentColumn</name>
+                <path>intent</path>
+                <display>
+                    <label>Záměr (intent)</label>
+                </display>
+                <previousColumn>kindColumn</previousColumn>
+            </column>
+            <column>
+                <name>effectiveMarkRefColumn</name>
+                <path>effectiveMarkRef</path>
+                <display>
+                    <label>Efektivní značky</label>
+                </display>
+                <previousColumn>intentColumn</previousColumn>
+            </column>
+            <column>
+                <name>situationColumn</name>
+                <path>synchronizationSituation</path>
+                <previousColumn>effectiveMarkRefColumn</previousColumn>
+            </column>
+            <column>
+                <name>ownerColumn</name>
+                <display>
+                    <label>Vlastník</label>
+                </display>
+                <previousColumn>effectiveMarkRefColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.schema.GetOperationOptions
+import com.evolveum.midpoint.schema.SelectorOptions
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.query.*
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import com.evolveum.midpoint.schema.util.MiscSchemaUtil
+
+
+query = midpoint.getPrismContext().queryFor(FocusType.class)
+        .item(FocusType.F_LINK_REF).ref(object.getOid())
+        .build()
+
+options = SelectorOptions.createCollection(GetOperationOptions.createRaw())
+
+return MiscSchemaUtil.toObjectableList(midpoint.repositoryService.searchObjects(FocusType.class, query, options, midpoint.getCurrentResult()))
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>synchTimestampColumn</name>
+                <path>synchronizationTimestamp</path>
+                <display>
+                    <label>Časová značka synchronizace</label>
+                </display>
+                <previousColumn>ownerColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+
+
+DateTimeFormatter CZECH_FORMATTER = DateTimeFormatter
+        .ofPattern("dd.MM.yyyy HH:mm:ss", Locale.of("cs", "CZ"))
+
+OffsetDateTime odt = input?.toGregorianCalendar()?.toZonedDateTime()?.toOffsetDateTime()
+
+if (odt)
+    return odt.format(CZECH_FORMATTER)
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <type>ShadowType</type>
+        </view>
+        <parameter>
+            <name>intent</name>
+            <type>string</type>
+            <display>
+                <label>
+                    <t:orig>intent</t:orig>
+                    <t:norm>intent</t:norm>
+                    <t:translation>
+                        <t:key>ShadowType.intent</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+        <parameter>
+            <name>situation</name>
+            <type>SynchronizationSituationType</type>
+            <display>
+                <label>
+                    <t:orig>situation</t:orig>
+                    <t:norm>situation</t:norm>
+                    <t:translation>
+                        <t:key>ShadowType.synchronizationSituation</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+    </objectCollection>
+    <fileFormat>
+        <type>html</type>
+    </fileFormat>
+</report>

@@ -1,0 +1,151 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="4e8b54aa-95c8-4043-be4d-d8bb18d2104a">
+    <name>Externista: Šablona</name>
+    <description>Šablona pro externisty – základní transformace dat</description>
+    <documentation>Základní šablona pro správu a transformaci externistů v systému.
+Obsahuje automatická mapování pro generování osobního čísla ze sekvence, přihlašovacího jména, plného jména a dalších atributů.
+Spravuje také klasifikaci externisty v systému eDirectory a správu e-mailových aliasů.</documentation>
+
+    <mapping>
+        <name>Nastavení osobního čísla ze sekvence</name>
+        <description>Automatické generování jedinečného osobního čísla pro externisty ze sekvence</description>
+        <strength>weak</strength>
+        <expression>
+            <script>
+                <code>
+<![CDATA[return String.format('%04d', midpoint.getSequenceCounter("f5313e7c-6555-4b43-b510-0772956fd66f"))
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>personalNumber</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Mapování přihlašovacího jména</name>
+        <description>Automatické generování přihlašovacího jména externisty z jeho osobního čísla ve tvaru 'ext' + osobní číslo</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/personalNumber</path>
+        </source>
+        <expression>
+            <documentation>Script upravující generování celého jména uživatele. Ve tvaru "Příjmení + iterationToken + (Křestní jméno)" bez mezer a diakritiky</documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[if (!personalNumber) return null
+def loginName = 'ext' + personalNumber
+return loginName
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/name</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Mapování plného jména</name>
+        <description>Automatické generování plného jména externisty z křestního jména a příjmení se správným počtem mezer</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/givenName</path>
+        </source>
+        <source>
+            <path>$focus/familyName</path>
+        </source>
+        <expression>
+            <documentation>Script upravující generování celého jména uživatele. Ve tvaru "KřestníJméno + Příjmení" se správným počtem mezer</documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[return [givenName?.orig, familyName?.orig]?.grep {
+    it != null
+}?.join(' ')?.replaceAll(', ', ' ')?.replaceAll(',', ' ')?.trim()
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/fullName</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Nastavení podtypu pro eDirectory</name>
+        <description>Automatické nastavení podtypu externisty pro klasifikaci v systému eDirectory</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <expression>
+            <value>Externista</value>
+        </expression>
+        <target>
+            <path>extension/podTyp</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Mapování e-mailových aliasů</name>
+        <description>Automatické spravování e-mailových aliasů s přiřazením sekvenčních číslovek</description>
+        <source>
+            <path>extension/emailAliases</path>
+        </source>
+        <strength>strong</strength>
+        <expression>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[def pattern = ~/^(\d+)#(.*)$/
+
+def occupied = emailAliases.collect { s->
+    def m = (s =~ pattern)
+    m.matches() ? (m[0][1] as Integer) : null
+}.findAll { it != null } as Set<Integer>
+
+def hi = occupied ? occupied.max() : -1
+def free = occupied ?  (0..hi).findAll { !(it in occupied)} : []
+
+def freeIndex = 0
+def afterHighest = hi + 1
+
+def returnAliases = emailAliases.collect { s ->
+    def m = (s =~ pattern)
+    if (m.matches()) {
+        return s
+    }
+
+    def assignedNumber
+    if (freeIndex < free.size()) {
+        assignedNumber = free[freeIndex++]
+    } else {
+        assignedNumber = afterHighest++
+    }
+
+    return "${assignedNumber}#${s}"
+}
+
+return returnAliases
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>extension/emailAliases</path>
+            <set>
+                <predefined>all</predefined>
+            </set>
+        </target>
+    </mapping>
+</objectTemplate>

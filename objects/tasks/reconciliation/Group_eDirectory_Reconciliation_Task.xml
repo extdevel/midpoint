@@ -1,0 +1,35 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      oid="50013ccf-5f8d-4a01-873e-51c1bc36150f">
+    <name>eDirectory: Rekonciliace skupin</name>
+    <description>Rekonciliace skupin z eDirectory</description>
+    <documentation>Tato úloha provádí rekonciliaci skupin (entitlements) ze systému eDirectory s midPointem.</documentation>
+    <assignment>
+        <targetRef oid="00000000-0000-0000-0000-000000000501" relation="org:default" type="c:ArchetypeType"/>
+        <activation/>
+    </assignment>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" relation="org:default" type="c:UserType"/>
+    <executionState>closed</executionState>
+    <schedulingState>closed</schedulingState>
+    <objectRef oid="5d1489a2-3382-4924-84b0-b2a96f5f2a40" relation="org:default" type="c:ResourceType"/>
+    <binding>loose</binding>
+    <indestructible>true</indestructible>
+    <activity>
+        <work>
+            <reconciliation>
+                <resourceObjects>
+                    <resourceRef oid="5d1489a2-3382-4924-84b0-b2a96f5f2a40" relation="org:default" type="c:ResourceType"/>
+                    <kind>entitlement</kind>
+                    <intent>group</intent>
+                    <objectclass>ri:groupOfNames</objectclass>
+                </resourceObjects>
+            </reconciliation>
+        </work>
+    </activity>
+</task>

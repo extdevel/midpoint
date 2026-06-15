@@ -1,0 +1,91 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="c711e7c4-2c19-4232-a8bb-57e008700907">
+
+    <name>Report nespárovaných účtů</name>
+    <description>Identifikace účtů, ke kterým nebyl v Aplikaci nalezen vlastník</description>
+    <documentation>Sestava identifikující účty ve zdroji dat, které nejsou napojeny na žádnou identitu v systému. Umožňuje vidět problémy se synchronizací a identifikovat osiřelé nebo duplicitní účty. Podporuje filtraci podle zdroje dat.</documentation>
+
+    <assignment>
+       <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <filter>
+                <q:and>
+                    <q:equal>
+                        <q:path>resourceOid</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <script>
+                                <code>
+<![CDATA[return resourceRef?.oid
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </q:equal>
+                    <q:not>
+                        <q:equal>
+                            <q:path>synchronizationSituation</q:path>
+                            <q:value>linked</q:value>
+                        </q:equal>
+                    </q:not>
+                    <q:equal>
+                        <q:path>kind</q:path>
+                        <q:value>account</q:value>
+                    </q:equal>
+                </q:and>
+            </filter>
+            <baseCollectionRef>
+                <collectionRef oid="00000000-0000-0000-0001-000000000008" relation="org:default" type="c:ObjectCollectionType">
+                    <!-- All shadows -->
+                </collectionRef>
+            </baseCollectionRef>
+        </collection>
+        <view>
+            <column>
+                <name>nameColumn</name>
+                <path>name</path>
+                <display>
+                    <label>Účet</label>
+                </display>
+            </column>
+            <column>
+                <name>resourceColumn</name>
+                <path>resourceRef</path>
+                <previousColumn>nameColumn</previousColumn>
+            </column>
+            <column>
+                <name>synchTimestampColumn</name>
+                <path>synchronizationTimestamp</path>
+                <previousColumn>resourceColumn</previousColumn>
+            </column>
+            <type>ShadowType</type>
+        </view>
+        <parameter>
+            <name>resourceRef</name>
+            <type>c:ObjectReferenceType</type>
+            <targetType>c:ResourceType</targetType>
+            <display>
+                <label>
+                    <orig>Resource</orig>
+                    <translation>
+                        <key>ObjectTypeGuiDescriptor.resource</key>
+                    </translation>
+                </label>
+            </display>
+        </parameter>
+    </objectCollection>
+    <fileFormat>
+        <type>html</type>
+    </fileFormat>
+</report>

@@ -1,0 +1,545 @@
+<objectTemplate
+		xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+		xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+		xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+		xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+		xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+		xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+		oid="7800ccfc-4b5c-44e3-9629-1849b8c94599">
+	<name>Role skupiny eDirectory: GUI šablona</name>
+	<description>GUI šablona pro role eDirectory skupin – definuje viditelnost polí</description>
+	<documentation>Šablona nastavuje, která pole budou viditelná a editovatelná v uživatelském rozhraní pro role eDirectory skupin.
+Obsahuje viditelná pole názvu, identifikátoru, zobrazovaného jména, popisu a podtypu s omezeným přístupem.</documentation>
+
+	<item>
+		<ref>name</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole názvu role – pouze pro čtení, bez možnosti změny</c:description>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>identifier</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Identifikátor</c:displayName>
+		<c:displayOrder>1200</c:displayOrder>
+		<c:description>Pole identifikátoru role – pouze pro čtení, bez možnosti změny</c:description>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>displayName</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole zobrazovaného jména role – pouze pro čtení, bez možnosti změny</c:description>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>description</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole popisu role – pouze pro čtení, bez možnosti změny</c:description>
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>extension/podTyp</ref>
+		<emphasized>true</emphasized>
+		<c:displayName>Typ role</c:displayName>
+		<c:displayOrder>2000</c:displayOrder>
+		<c:description>Pole typu role – pouze pro čtení, bez možnosti změny</c:description>
+		<!--<valueEnumerationRef oid="9900092-1546-4e46-859f-c48a22c23cc9"
+							 relation="default"
+							 type="LookupTableType" />-->
+		<limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</limitations>
+	</item>
+
+	<item>
+		<ref>emailAddress</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole e-mailové adresy – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/creatorsName</ref>
+		<emphasized>true</emphasized>
+		<c:description>Pole jména tvůrce – pouze pro čtení, bez možnosti změny</c:description>
+		<c:limitations>
+			<c:layer>presentation</c:layer>
+			<access>
+				<add>false</add>
+				<modify>false</modify>
+				<read>true</read>
+			</access>
+		</c:limitations>
+	</item>
+
+	<!-- ignorovane polozky -->
+
+	<item>
+		<ref>extension/ppvType</ref>
+		<c:description>Pole typu PPV – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/ppvLocality</ref>
+		<c:description>Pole lokalit PPV – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/employment</ref>
+		<c:description>Pole zaměstnání – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/isPrimaryEmployment</ref>
+		<c:description>Pole primárního zaměstnání – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/departmentName</ref>
+		<c:description>Pole jména oddělení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/employmentCode</ref>
+		<c:description>Pole kódu zaměstnání – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superior</ref>
+		<c:description>Pole nadřízeného – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/workPlaceName</ref>
+		<c:description>Pole jména pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/isManager</ref>
+		<c:description>Pole vedoucího – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/orgUnitName</ref>
+		<c:description>Pole jména organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/departmentCode</ref>
+		<c:description>Pole kódu oddělení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/orgUnitDescription</ref>
+		<c:description>Pole popisu organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superiorOrgUnitId</ref>
+		<c:description>Pole ID nadřazené organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superiorOrgUnitName</ref>
+		<c:description>Pole jména nadřazené organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superiorOrgUnitCode</ref>
+		<c:description>Pole kódu nadřazené organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/personIdentifier</ref>
+		<c:description>Pole identifikátoru osoby – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/orgUnitId</ref>
+		<c:description>Pole ID organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/orgUnitCode</ref>
+		<c:description>Pole kódu organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/workPlaceCode</ref>
+		<c:description>Pole kódu pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/workPlaceId</ref>
+		<c:description>Pole ID pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/workPlaceDescription</ref>
+		<c:description>Pole popisu pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superiorWorkPlaceName</ref>
+		<c:description>Pole jména nadřazeného pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superiorWorkPlaceCode</ref>
+		<c:description>Pole kódu nadřazeného pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>extension/superiorWorkPlaceId</ref>
+		<c:description>Pole ID nadřazeného pracoviště – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>telephoneNumber</ref>
+		<c:description>Pole telefonního čísla – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>locality</ref>
+		<c:description>Pole lokalit – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>jpegPhoto</ref>
+		<c:description>Pole fotografie – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>idempotence</ref>
+		<c:description>Pole idempotence – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>requestable</ref>
+		<c:description>Pole zadu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>indestructible</ref>
+		<c:description>Pole indestructible – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>riskLevel</ref>
+		<c:description>Pole úrovně rizika – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>delegable</ref>
+		<c:description>Pole delegovatelnosti – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>activation/lockoutStatus</ref>
+		<c:description>Pole stavu uzamčení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>activation/lockoutExpirationTimestamp</ref>
+		<c:description>Pole vypršení uzamčení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>documentation</ref>
+		<c:description>Pole dokumentace – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>costCenter</ref>
+		<c:description>Pole nákladového střediska – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>organizationalUnit</ref>
+		<c:description>Pole organizační jednotky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>nickName</ref>
+		<c:description>Pole přezdívky – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>subtype</ref>
+		<c:description>Pole podtypu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>lifecycleState</ref>
+		<c:description>Pole stavu životního cyklu – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>preferredLanguage</ref>
+		<c:description>Pole preferovaného jazyka – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>timezone</ref>
+		<c:description>Pole časového pásma – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>locale</ref>
+		<c:description>Pole lokalizace – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>tenantRef</ref>
+		<c:description>Pole reference na tenanta – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+	<item>
+		<ref>tenant</ref>
+		<c:description>Pole tenanta – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>mailDomain</ref>
+		<c:description>Pole e-mailové domény – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>displayOrder</ref>
+		<c:description>Pole pořadí zobrazení – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+	<item>
+		<ref>securityPolicyRef</ref>
+		<c:description>Pole reference na bezpečnostní politiku – ignorováno v GUI, není zobrazeno</c:description>
+		<c:limitations>
+			<c:processing>ignore</c:processing>
+			<c:layer>presentation</c:layer>
+		</c:limitations>
+	</item>
+
+</objectTemplate>

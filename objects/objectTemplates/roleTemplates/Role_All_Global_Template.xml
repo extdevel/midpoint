@@ -1,0 +1,16 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="70000099-461a-4c95-b062-f70ac91ec4ea">
+    <name>Role (všechny): Globální šablona</name>
+    <description>Globální šablona pro všechny role – kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje GUI a základní šablonu pro všechny role.</documentation>
+
+   <!-- linky na ostatni templates -->
+   <includeRef oid="70000098-fc9f-4ce6-ac65-4352b71688d1"/>
+   <includeRef oid="70000097-4ce4-4ff6-ba53-c0a786bdb447"/>
+      
+</objectTemplate>

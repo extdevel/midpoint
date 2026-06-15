@@ -1,0 +1,63 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="2ff6fc13-24d4-48c0-a583-bb3bad913b11">
+    <name>PPV: Šablona</name>
+    <description>Šablona pro transformaci a mapování dat PPV</description>
+    <documentation>Šablona definuje pravidla pro generování jména a zobrazovaného jména PPV na základě atributů pracovního místa a osobního identifikátoru.</documentation>
+
+    <mapping>
+        <name>Mapování jména PPV</name>
+        <description>Automatické generování unikátního jména PPV z více zdrojů dat</description>
+        <documentation>Mapování generuje jméno PPV kombinací popisu pracovního místa, osobního identifikátoru a identifikátoru PPV.
+Pokud je dostupný popis pracovního místa, použije se jako první část jména, oddělen dvojitými tečkami.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/extension/workPlaceDescription</path>
+        </source>
+        <source>
+            <path>$focus/extension/personIdentifier</path>
+        </source>
+        <source>
+            <path>$focus/identifier</path>
+        </source>
+        <expression>
+            <documentation>Skript kombinuje tři zdroje: workPlaceDescription (volitelné), personIdentifier a identifier, oddělené dvojitými tečkami</documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[return (((workPlaceDescription != null) ? (workPlaceDescription + ":") : "") + personIdentifier + ":" + identifier)
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/name</path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Mapování zobrazovaného jména</name>
+        <description>Mapování zobrazovaného jména z popisu pracovního místa</description>
+        <documentation>Mapování nastaví zobrazované jméno PPV na popis pracovního místa (workPlaceDescription).
+Zobrazované jméno se používá v uživatelském rozhraní pro čitelnější prezentaci PPV.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/extension/workPlaceDescription</path>
+        </source>
+        <expression>
+            <documentation>Jednoduché mapování – popis pracovního místa se použije beze změny</documentation>
+            <asIs/>
+        </expression>
+        <target>
+            <path>$focus/displayName</path>
+        </target>
+    </mapping>
+</objectTemplate>

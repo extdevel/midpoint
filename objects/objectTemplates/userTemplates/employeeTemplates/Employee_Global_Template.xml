@@ -1,0 +1,16 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="80000099-68ae-48ed-ac48-1ef504786ea2">
+    <name>Pracovník: Globální šablona</name>
+    <description>Globální šablona pro zaměstnance – kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje GUI, přiřazení a základní šablonu pro zaměstnance.</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="80000098-a233-41ae-a45e-3f4ff9beadc8"/>
+    <includeRef oid="80000097-66f0-4766-ac6a-9a90602eef00"/>
+    <includeRef oid="63889ee9-3933-48d7-b599-f340f0b3f9c7"/>
+</objectTemplate>

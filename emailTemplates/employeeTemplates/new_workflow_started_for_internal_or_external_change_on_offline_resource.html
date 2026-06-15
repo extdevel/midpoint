@@ -1,0 +1,54 @@
+<html>
+<head>
+    <style>
+        .font {
+        font-size: 11.0pt;
+        font-family: Arial, sans-serif;
+        }
+
+        .small {
+        font-size: 9.0pt;
+        }
+
+        table, th, td {
+        font-size: 11.0pt;
+        padding: 3px;
+        }
+    </style>
+</head>
+<body lang="cs">
+<div class="font">
+    <p>Dobrý den,</p>
+
+    <p>v koncovém systému <b>$resourceName</b>, jehož jste správcem, došlo ke změně údajů $type <b>$fullName</b> ($personalNumber).</p>
+
+    <p>Prosíme o manuální provedení změn a potvrzení v IdM.</p>
+
+    <p><b>Přehled změn:</b></p>
+
+    <table border="1" cellspacing="0" rules="groups" style="border-color:#d9d9d9">
+        <thead bgcolor="f2f2f2" >
+        <tr>
+            <th>Atribut</th>
+            <th>Původní hodnota</th>
+            <th>Nová hodnota</th>
+        </tr>
+        </thead>
+        <tbody>
+        $changeTable
+        </tbody>
+    </table>
+
+    <br/>
+
+    <p>IdM Automat</p>
+</div>
+
+<br/>
+<hr/>
+
+<footer class="small">
+    <p>Tento email byl automaticky vygenerován ze systému Správa identit. Prosím, neodpovídejte na něj.</p>
+</footer>
+</body>
+</html>

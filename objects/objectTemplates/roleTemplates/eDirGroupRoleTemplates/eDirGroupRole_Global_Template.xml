@@ -1,0 +1,16 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="b6208f3d-5918-440b-985d-8baafe99ddea">
+    <name>Role skupiny eDirectory: Globální šablona</name>
+    <description>Globální šablona pro role eDirectory skupin – kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje GUI a základní šablonu pro role eDirectory skupin.</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="7800ccfc-4b5c-44e3-9629-1849b8c94599"/>
+    <includeRef oid="bc81e8a4-68e5-49e0-8511-836290f22269"/>
+    <includeRef oid="c50f15fa-097d-4396-8687-b4f7f27c2216"/>
+</objectTemplate>

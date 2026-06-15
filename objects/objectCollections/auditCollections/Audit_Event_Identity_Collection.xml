@@ -1,0 +1,56 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  oid="76e97075-3a58-460b-aed1-64dfee1f1a16">
+    <name>Kolekce auditních záznamů: Identita</name>
+    <description>Kolekce auditních záznamů pro změny identity</description>
+    <documentation>Kolekce obsahující záznamy auditních událostí pro změny týkající se identity uživatelů. Slouží pro sledování a auditní logování všech změn identity.</documentation>
+    <type>AuditEventRecordType</type>
+    <filter>
+        <q:and>
+            <q:ref>
+                <q:path>targetRef</q:path>
+                <expression xmlns="">
+                    <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                    <script>
+                        <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.UserType
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ObjectReferenceType
+
+ObjectReferenceType userRef = new ObjectReferenceType()
+userRef.setType(UserType.COMPLEX_TYPE)
+return userRef
+]]>
+                        </code>
+                    </script>
+                </expression>
+            </q:ref>
+            <q:or>
+                <q:equal>
+                    <q:path>eventType</q:path>
+                    <q:value>MODIFY_OBJECT</q:value>
+                </q:equal>
+                <q:equal>
+                    <q:path>eventType</q:path>
+                    <q:value>ADD_OBJECT</q:value>
+                </q:equal>
+                <q:equal>
+                    <q:path>eventType</q:path>
+                    <q:value>DELETE_OBJECT</q:value>
+                </q:equal>
+                <q:equal>
+                    <q:path>eventType</q:path>
+                    <q:value>EXECUTE_CHANGES_RAW</q:value>
+                </q:equal>
+                <q:equal>
+                    <q:path>eventType</q:path>
+                    <q:value>SYNCHRONIZATION</q:value>
+                </q:equal>
+            </q:or>
+        </q:and>
+    </filter>
+</objectCollection>

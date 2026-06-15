@@ -1,0 +1,118 @@
+<report xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="7ce86532-ac7f-497c-9a9d-b6084edf88e4">
+    <name>Import MANUAL EXTENSION attributes to Users</name>
+    <behavior>
+        <importScript>
+            <options>
+                <continueOnAnyError>true</continueOnAnyError>
+            </options>
+            <search>
+                <type>UserType</type>
+                <searchFilter>
+                    <q:equal>
+                        <q:matching>polyStringStrict</q:matching>
+                        <q:path>name</q:path>
+                        <c:expression>
+                            <script>
+                                <code><![CDATA[
+                                    return name
+                                    ]]></code>
+                            </script>
+                        </c:expression>
+                    </q:equal>
+                </searchFilter>
+                <modify>
+                    <parameter>
+                        <name>delta</name>
+                        <execute>
+                            <parameter>
+                                <name>outputItem</name>
+                                <value>ObjectDeltaType</value>
+                            </parameter>
+                            <script>
+                                <code><![CDATA[
+                                    import com.evolveum.midpoint.xml.ns._public.common.common_3.UserType
+                                    import javax.xml.namespace.QName
+                                    import com.evolveum.midpoint.prism.path.ItemPath
+                                    import com.evolveum.midpoint.schema.DeltaConvertor
+                                    import com.evolveum.midpoint.prism.polystring.PolyString
+                                    import com.evolveum.midpoint.prism.PrismConstants
+
+                                    def NS_USER_EXT = 'http://ami.cz/xml/ns/userExtension'
+
+                                    String asStringValue(Object value) {
+                                        if (value == null) {
+                                            return ""
+                                        }
+
+                                        if (value instanceof Collection) {
+                                            return value
+                                                    .findAll { it != null }
+                                                    .collect { basic.stringify(it).trim() }
+                                                    .findAll { it }
+                                                    .join(", ")
+                                        }
+
+                                        return basic.stringify(value).trim()
+                                    }
+
+                                    def extRoomNumber = asStringValue(this.binding.variables["roomNumber"])
+                                    def extHomeDirectory = this.binding.variables["homeDirectory"]
+                                    def extAccessCardNumber = this.binding.variables["accessCardNumber"]
+                                    def extPevnaLinka = asStringValue(this.binding.variables["pevnaLinka"])
+                                    def extWorkforceID = this.binding.variables["workforceID"]
+                                    def extEmailAliases = this.binding.variables["emailAliases"]
+                                            ?.tokenize('|')
+                                            ?.collect { it?.trim() }
+                                            ?.findAll { it }
+                                            ?: []
+
+                                    log.info("-----------START-----------")
+                                    log.info("Import manual attribs to Users: user = ${input?.name}:  $extRoomNumber, $extHomeDirectory, $extAccessCardNumber, $extPevnaLinka, $telephoneNumber, $extEmailAliases, $preferredLanguage, $extWorkforceID")
+
+                                   def delta = prismContext.deltaFor(UserType.class)
+                                                .item(ItemPath.create(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'roomNumber'))).replace(basic.stringify(extRoomNumber?.trim()) ?: "")
+                                                .item(ItemPath.create(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'homeDirectory'))).replace(basic.stringify(extHomeDirectory?.trim()) ?: "")
+                                                .item(ItemPath.create(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'accessCardNumber'))).replace(basic.stringify(extAccessCardNumber?.trim()) ?: "")
+                                                .item(ItemPath.create(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'pevnaLinka'))).replace(basic.stringify(extPevnaLinka?.trim()) ?: "")
+                                                .item(ItemPath.create(UserType.F_TELEPHONE_NUMBER)).replace(basic.stringify(telephoneNumber?.trim()) ?: "")
+                                                .item(ItemPath.create(UserType.F_PREFERRED_LANGUAGE)).replace(basic.stringify(preferredLanguage?.trim()) ?: "")
+                                                .item(ItemPath.create(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'workforceID'))).replace(basic.stringify(extWorkforceID?.trim()) ?: "")
+                                                .asObjectDelta(input?.oid)
+
+                                    if (extEmailAliases) {
+                                        delta.addModificationReplaceProperty(
+                                                ItemPath.create(UserType.F_EXTENSION, new QName(NS_USER_EXT, 'emailAliases')),
+                                                *extEmailAliases
+                                        )
+                                    }
+
+                                    log.info("-----------FINISH-----------")
+
+                                    return DeltaConvertor.toObjectDeltaType(delta)
+                                    ]]></code>
+                            </script>
+                        </execute>
+                    </parameter>
+                    <parameter>
+                        <name>raw</name>
+                        <value>true</value>
+                    </parameter>
+                </modify>
+            </search>
+        </importScript>
+        <direction>import</direction>
+        <importOptions>
+            <modelExecutionOptions>
+                <raw>true</raw>
+            </modelExecutionOptions>
+        </importOptions>
+    </behavior>
+</report>

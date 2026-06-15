@@ -1,0 +1,64 @@
+<role
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        oid="f3b35dc6-a271-4e03-9746-4b783b240779">
+    <name>Účet v JIP/KASS</name>
+    <displayName>Účet v JIP/KASS</displayName>
+    <description>Autorizační role pro účet v systému JIP/KASS</description>
+    <documentation>Tato role poskytuje pracovníkovi účet v systému JIP/KASS.</documentation>
+
+    <parentOrgRef oid="$(midpoint.kr.ou.uctyVKS.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- Účty v koncových systémech -->
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.uctyVKS.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- Účty v koncových systémech -->
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.uctyVKS.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- Účty v koncových systémech -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: Login Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Login Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Login Role -->
+    </roleMembershipRef>
+
+     <inducement>
+         <construction>
+             <resourceRef oid="638aef20-4eff-4dfc-83a6-131f59662f06"
+                          relation="org:default"
+                          type="c:ResourceType" />
+             <kind>account</kind>
+             <intent>uzivatel</intent>
+         </construction>
+         <focusType>c:UserType</focusType>
+     </inducement>
+
+    <indestructible>true</indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+</role>

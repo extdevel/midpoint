@@ -1,0 +1,26 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="61182333-dc41-48c4-ab23-652773383a76">
+    <name>Uživatelé: Externisté (deaktivovaní)</name>
+    <description>Kolekce deaktivovaných externistů</description>
+    <documentation>Kolekce deaktivovaných externistů (External Archetype se statusem disabled). Obsahuje vsechny externisty jejichž aktivace byla zakázána nebo vypršela.</documentation>
+    <type>UserType</type>
+    <filter>
+        <q:and>
+            <q:ref>
+                <q:path>archetypeRef</q:path>
+                <q:value oid="90000004-1950-42b0-a2e8-3c2eb8a3a969"/>
+            </q:ref>
+            <q:equal>
+                <q:path>activation/effectiveStatus</q:path>
+                <q:value>disabled</q:value>
+            </q:equal>
+        </q:and>
+    </filter>
+</objectCollection>

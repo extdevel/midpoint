@@ -1,0 +1,138 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="3b480922-b18c-4d2f-a017-68e03a3de793">
+
+    <name>Report organizační struktury</name>
+    <description>Zobrazuje složky organizační struktury včetně přiřazených manažerů a identit ve složce, s možností filtrování podle platnosti a archetypu složky</description>
+    <documentation>Vizualizace organizacni struktury s detaily o jednotlivych organizacnich jednotkach, jejich managery, prirazenim identit a moznosti filtrace podle stavu aktivace a typu archetype jednotlive slozky.</documentation>
+
+    <assignment>
+       <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <filter>
+                <q:and>
+                    <q:equal>
+                        <q:path>activation/administrativeStatus</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$activation</path>
+                        </expression>
+                    </q:equal>
+                    <q:ref>
+                        <q:path>archetypeRef</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$orgArchetypeRef</path>
+                        </expression>
+                    </q:ref>
+                </q:and>
+            </filter>
+        </collection>
+        <view>
+            <column>
+                <name>nameColumn</name>
+                <path>name</path>
+                <display>
+                    <label>Název složky</label>
+                </display>
+            </column>
+            <column>
+                <name>managersColumn</name>
+                <display>
+                    <label>Přiřazení manažeři</label>
+                </display>
+                <previousColumn>nameColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[def managers = midpoint.getManagersOfOrg(object?.getOid())
+def managersNames = []
+managers.forEach { u -> managersNames.add(u?.getFullName()?.toString())}
+managersNames.join(", ")
+
+return managersNames
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>descriptionColumn</name>
+                <path>description</path>
+                <display>
+                    <label>Popis</label>
+                </display>
+                <previousColumn>managersColumn</previousColumn>
+            </column>
+            <column>
+                <name>subColumn</name>
+                <display>
+                    <label>Přiřazené identity</label>
+                </display>
+                <previousColumn>descriptionColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.schema.GetOperationOptions
+import com.evolveum.midpoint.schema.SelectorOptions
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.query.*
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import com.evolveum.midpoint.schema.util.MiscSchemaUtil
+
+
+query = midpoint.getPrismContext().queryFor(UserType.class)
+        .item(UserType.F_ROLE_MEMBERSHIP_REF).ref(object.getOid())
+        .build()
+
+options = SelectorOptions.createCollection(GetOperationOptions.createRaw())
+
+return MiscSchemaUtil.toObjectableList(midpoint.repositoryService.searchObjects(UserType.class, query, options, midpoint.getCurrentResult()))
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <type>OrgType</type>
+        </view>
+        <parameter>
+            <name>activation</name>
+            <type>ActivationStatusType</type>
+            <display>
+                <label>
+                    <t:orig>activation</t:orig>
+                    <t:norm>activation</t:norm>
+                    <t:translation>
+                        <t:key>ActivationType.administrativeStatus</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+        <parameter>
+            <name>orgArchetypeRef</name>
+            <type>c:ObjectReferenceType</type>
+            <targetType>c:ArchetypeType</targetType>
+            <display>
+                <label>Archetyp složky</label>
+            </display>
+        </parameter>
+    </objectCollection>
+
+    <fileFormat>
+        <type>html</type>
+    </fileFormat>
+</report>

@@ -1,0 +1,1325 @@
+<role
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        oid="630e4dd8-dae8-4038-8728-1ca0a1a4ef07">
+    <name>AUTH-R: IT podpora</name>
+    <displayName>AUTH-R: IT podpora</displayName>
+    <description>Autorizační role pro IT podporu</description>
+    <c:documentation>
+        Členové role AUTH-R: IT podpora mohou:
+        - prohlizet vsechny ucty zamestnancu
+        - prohlizet vsechny ucty externistu
+
+        - prohlizet reporty:
+            = archetyp "NP Sumava report"
+
+        - prohlizet zdroje (EKLIS + Offline zdroje)
+        - prohlizet projekce uctu zamestnancu na zdrojich
+        - prohlizet projekce uctu externistu na zdrojich
+
+        - prohlizet role:
+            = aplikacni role
+            = login role
+            = autorizacni role
+
+        - prohlizet ukoly:
+            = prodlouzeni platnosti externistu
+            = reset hesla uzivatele
+            = spoustet task manazersky report expirace
+            = spoustet task template manazersky report expirace
+
+        - spoustet ukoly:
+            = prodlouzeni platnosti externistu
+            = reset hesla uzivatele
+            = spoustet task manazersky report expirace
+            = spoustet task template manazersky report expirace
+    </c:documentation>
+
+    <parentOrgRef oid="$(midpoint.kr.ou.authRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+    </parentOrgRef>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.authRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+        </targetRef>
+    </assignment>
+    <roleMembershipRef oid="$(midpoint.kr.ou.authRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+    </roleMembershipRef>
+
+    <assignment>
+        <targetRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: Auth Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Auth Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100001-48b6-42e5-bf1f-0285ba099c7c"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: Auth Role -->
+    </roleMembershipRef>
+
+    <authorization>
+        <name>self-shadow-execution-add-modify-delete</name>
+        <description>
+            Autorizace umožňující samo-modifikaci účtů uživatele, ale pouze ve fázi spuštění. Skutečné omezení těchto operací se provádí v Request fázi.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#delete</action>
+        <phase>execution</phase>
+        <object>
+            <type>ShadowType</type>
+            <owner>
+                <special>self</special>
+            </owner>
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>read-requestable-roles</name>
+        <description>
+            Povolí čtení požadavatelných rolí. To umožňuje vyhledávání požadavatelných rolí v uživatelském rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>RoleType</type>
+            <filter>
+                <q:text>requestable = true</q:text>
+            </filter>
+            <archetypeRef oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0" />
+            <archetypeRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c" />
+            <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>requestable-role-details</name>
+        <description>
+            Povolí zobrazení podrobností požadavatelných rolí v uživatelském rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roleDetails</action>
+    </authorization>
+    <authorization>
+        <name>assign-requestable-roles</name>
+        <description>
+            Povolí přiřazení požadavatelných rolí. To umožňuje požádat si role prostřednictvím procesu žádosti a schválení. Požadavatelné role budou v dialogu žádosti o roli zobrazeny ve výchozím nastavení. Upozorňujeme, že role také potřebují definici schválení, aby prošly procesem schválení. V opačném případě budou přiřazeny automaticky bez jakéhokoliv schválení.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#assign</action>
+        <phase>request</phase>
+        <object>
+            <special>self</special>
+        </object>
+        <target>
+            <type>RoleType</type>
+            <filter>
+                <q:text>requestable = true</q:text>
+            </filter>
+            <archetypeRef oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0" />
+            <archetypeRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c" />
+            <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd" />
+        </target>
+        <relation>org:default</relation>
+    </authorization>
+
+    <authorization>
+        <name>gui-all-users</name>
+        <decision>allow</decision>
+        <description>
+            Povolí přístup ke všem uživatelům v grafickém rozhraní.
+        </description>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#user</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#users</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#usersView</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#userDetails</action>
+
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roles</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#rolesView</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#roleDetails</action>
+
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#orgs</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#orgsView</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#orgDetails</action>
+
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#orgTree</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#orgStruct</action>
+
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#reports</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#reportsView</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#report</action>
+
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#tasksView</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#taskDetails</action>
+
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#adminAssign</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#adminUnassign</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#adminAssignMember</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#adminUnassignMember</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#adminUnassignAllMembers</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-ui-3#previewChanges</action>
+    </authorization>
+
+    <authorization>
+        <name>autz-read-users</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>UserType</type>
+            <archetypeRef oid="90000001-8115-44e9-b05b-8982c33a6e2b" />
+            <archetypeRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-read-role</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>RoleType</type>
+            <archetypeRef oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0" />
+            <archetypeRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c" />
+            <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd" />
+            <archetypeRef oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-read-org</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <object>
+            <type>OrgType</type>
+            <archetypeRef oid="92000009-7e06-4264-ac48-cb1a1f24e9eb" />
+            <archetypeRef oid="4b6220ba-ebf5-42b7-9d77-d30159f7cdbe" />
+            <archetypeRef oid="1df87d68-d72e-4594-8831-b83a69ee2639" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-deny-assign-org</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#assign</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#unassign</action>
+        <object>
+            <type>OrgType</type>
+            <archetypeRef oid="92000009-7e06-4264-ac48-cb1a1f24e9eb" /> <!-- Role Catalog -->
+            <archetypeRef oid="4b6220ba-ebf5-42b7-9d77-d30159f7cdbe" /> <!-- OU (Eklis) Catalog -->
+            <archetypeRef oid="1df87d68-d72e-4594-8831-b83a69ee2639" /> <!-- WorkPlace Catalog -->
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-deny-assign-unassign-ppv</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#assign</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#unassign</action>
+        <object>
+            <type>RoleType</type>
+            <archetypeRef oid="cfebaee8-a067-427c-bb0f-d25a20d2d48b" /> <!-- ppv -->
+        </object>
+    </authorization>
+
+
+    <authorization>
+        <name>read-shadows</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#delete</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#rawOperation</action>
+        <object>
+            <type>ShadowType</type>
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-add-ext-user</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</action>
+        <object>
+            <type>UserType</type>
+            <archetypeRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-AssignRole</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#assign</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#unassign</action>
+        <phase>request</phase>
+        <object>
+            <type>UserType</type>
+        </object>
+        <target>
+            <type>RoleType</type>
+            <archetypeRef oid="98000002-fc6e-41da-aaa5-ae4cc04e18a0"/>
+            <archetypeRef oid="98000010-4c7b-4f4d-8b57-e5a5d70d470c"/>
+            <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd" />
+        </target>
+    </authorization>
+
+    <authorization>
+        <name>autz-modify-user-zam-ext-request</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <phase>request</phase>
+        <object>
+            <type>UserType</type>
+            <archetypeRef oid="90000001-8115-44e9-b05b-8982c33a6e2b" />
+            <archetypeRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-deny-modify-credentials-user-zam-ext-request</name>
+        <decision>deny</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <phase>request</phase>
+        <object>
+            <type>UserType</type>
+            <archetypeRef oid="90000001-8115-44e9-b05b-8982c33a6e2b" />
+            <archetypeRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969" />
+        </object>
+        <item>credentials</item>
+    </authorization>
+
+    <authorization>
+        <name>autz-modify-user-zam-ext-execution</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#rawOperation</action>
+        <phase>execution</phase>
+        <object>
+            <type>UserType</type>
+            <archetypeRef oid="90000001-8115-44e9-b05b-8982c33a6e2b" />
+            <archetypeRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969" />
+        </object>
+    </authorization>
+
+    <c:authorization>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#rawOperation</c:action>
+        <phase>request</phase>
+        <object>
+            <type>UserType</type>
+            <archetypeRef oid="90000001-8115-44e9-b05b-8982c33a6e2b" />
+            <archetypeRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969" />
+        </object>
+    </c:authorization>
+
+    <c:authorization>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#rawOperation</c:action>
+        <phase>request</phase>
+        <object>
+            <type>ShadowType</type>
+        </object>
+    </c:authorization>
+
+    <c:authorization>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#rawOperation</c:action>
+        <phase>execution</phase>
+        <object>
+            <type>ShadowType</type>
+        </object>
+    </c:authorization>
+
+    <c:authorization>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</c:action>
+        <object>
+            <type>ArchetypeType</type>
+            <c:filter>
+                <q:inOid>
+                    <q:value>90000001-8115-44e9-b05b-8982c33a6e2b</q:value> <!-- ZAM-->
+                    <q:value>90000004-1950-42b0-a2e8-3c2eb8a3a969</q:value> <!-- EXT-->
+                </q:inOid>
+            </c:filter>
+        </object>
+    </c:authorization>
+
+    <authorization>
+        <name>allow-use-on-task-templates</name>
+        <description>
+            Povolí používání šablon úkolů
+        </description>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#use</action>
+        <object>
+            <type>TaskType</type>
+            <filter>
+                <q:inOid>
+                    <q:value>7bfd1fc6-a57b-417b-ad50-735121fbdf1b</q:value> <!-- extend validity-->
+                    <q:value>d5274ad6-a4a8-4b95-a746-8ea64a64c3bc</q:value> <!-- reset user pwd-->
+                </q:inOid>
+            </filter>
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-read-reports</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#runReport</action>
+        <object>
+            <type>ReportType</type>
+            <archetypeRef oid="5c766bda-9329-42db-a729-6fcd8443806d" />
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-full-report-data</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#runReport</action>
+        <object>
+            <type>ReportDataType</type>
+        </object>
+    </authorization>
+
+    <authorization>
+        <name>autz-report-task</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#executeScript</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#use</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#resumeTask</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#runTaskImmediately</action>
+        <object>
+            <type>TaskType</type>
+            <archetypeRef oid="00000000-0000-0000-0000-000000000507" />
+            <archetypeRef oid="00000000-0000-0000-0000-000000000511" />
+        </object>
+    </authorization>
+
+    <c:authorization>
+        <c:description>allow</c:description>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#auditRead</c:action>
+    </c:authorization>
+
+    <authorization>
+        <name>autz-recon-task</name>
+        <decision>allow</decision>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#executeScript</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#use</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#resumeTask</action>
+        <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#runTaskImmediately</action>
+        <object>
+            <type>TaskType</type>
+            <archetypeRef oid="00000000-0000-0000-0000-000000000501" />
+        </object>
+    </authorization>
+
+    <c:authorization>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</c:action>
+        <object>
+            <type>NodeType</type>
+        </object>
+    </c:authorization>
+
+    <c:authorization>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</c:action>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#add</c:action>
+        <c:action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#modify</c:action>
+        <object>
+            <type>ReportDataType</type>
+        </object>
+    </c:authorization>
+
+    <adminGuiConfiguration>
+        <homePage>
+            <widget>
+                <identifier>listUsersWidget</identifier>
+                <visibility>visible</visibility>
+            </widget>
+            <widget>
+                <identifier>search</identifier>
+                <visibility>visible</visibility>
+            </widget>
+        </homePage>
+
+        <c:objectCollectionViews>
+            <!-- Users PRAC ENABLED default hidden-->
+            <objectCollectionView>
+                <identifier>pracUsersEnabled</identifier>
+                <type>UserType</type>
+                <visibility>hidden</visibility>
+            </objectCollectionView>
+
+            <!-- Users PRAC DISABLED default hidden-->
+            <objectCollectionView>
+                <identifier>pracUsersDisabled</identifier>
+                <type>UserType</type>
+                <visibility>hidden</visibility>
+            </objectCollectionView>
+
+            <!-- Users PRAC ENABLED modifiable -->
+            <objectCollectionView>
+                <identifier>prac-UsersEnabled</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+
+                <display>
+                    <label>Pracovník</label>
+                    <singularLabel>Pracovník</singularLabel>
+                    <pluralLabel>
+                        <t:orig>Pracovníci (aktivní)</t:orig>
+                    </pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-user</cssClass>
+                        <color>SeaGreen</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="66600002-6792-4c29-82fe-5f6d168a61e7"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+                <displayOrder>2000</displayOrder>
+            </objectCollectionView>
+
+            <!-- Users PRAC DISABLED modifiable -->
+            <objectCollectionView>
+                <identifier>prac-UsersDisabled</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+
+                <display>
+                    <label>Pracovník</label>
+                    <singularLabel>Pracovník</singularLabel>
+                    <pluralLabel>
+                        <t:orig>Pracovníci (neaktivní)</t:orig>
+                    </pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-user</cssClass>
+                        <color>SeaGreen</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="e1cfe2bd-2d92-4803-b445-3370819ebcec"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+                <displayOrder>2100</displayOrder>
+            </objectCollectionView>
+
+            <!-- Users EXT ENABLED default hidden -->
+            <objectCollectionView>
+                <identifier>externalUsersEnabled</identifier>
+                <type>UserType</type>
+                <visibility>hidden</visibility>
+            </objectCollectionView>
+
+            <!-- Users EXT ENABLED modifiable -->
+            <objectCollectionView>
+                <identifier>extUsersEnabled</identifier>
+                <type>UserType</type>
+                <applicableForOperation>add</applicableForOperation>
+                <c:searchBoxConfiguration>
+                    <c:allowToConfigureSearchItems>true</c:allowToConfigureSearchItems>
+                    <c:defaultMode>fulltext</c:defaultMode>
+                    <c:searchItems>
+                        <c:searchItem>
+                            <c:path>name</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>givenName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>familyName</c:path>
+                        </c:searchItem>
+                        <c:searchItem>
+                            <c:path>activation/validFrom</c:path>
+                        </c:searchItem>
+                    </c:searchItems>
+                </c:searchBoxConfiguration>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>telephoneNumber</name>
+                    <path>telephoneNumber</path>
+                    <display>
+                        <label>Mobilní telefon</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>telephoneNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>organization</name>
+                    <path>organization</path>
+                    <display>
+                        <label>Firma</label>
+                    </display>
+                    <previousColumn>emailAddress</previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>organization</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+                                    if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+                <column>
+                    <name>garant</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import javax.xml.namespace.QName
+
+def garantRef = ObjectTypeUtil.getExtensionReferenceValues(object, new QName('http://ami.cz/xml/ns/userExtension', 'garantRef'))
+ArrayList<String> garantFullNames = new ArrayList<>()
+if (garantRef) {
+    for (def ref in garantRef) {
+        def garant = midpoint.repositoryService.getObject(UserType.class, ref?.getOid(), null, midpoint.getCurrentResult()).asObjectable()
+        if (garant) {
+            garantFullNames.add(garant.getFullName()?.getOrig())
+        }
+    }
+}
+
+return garantFullNames
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Garant externisty</label>
+                    </display>
+                    <previousColumn>validTo</previousColumn>
+                </column>
+                <column>
+                    <name>poznamka</name>
+                    <path>description</path>
+                    <display>
+                        <label>Poznámka</label>
+                    </display>
+                    <previousColumn>garant</previousColumn>
+                </column>
+                <action>
+                    <name>Reset AD password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <action>
+                    <visibility>automatic</visibility>
+                    <identifier>extend-validity-ext</identifier>
+                    <name>Prodloužení platnosti externisty o 1 rok</name>
+                    <display>
+                        <label>Prodloužení platnosti o rok</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="7bfd1fc6-a57b-417b-ad50-735121fbdf1b"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <display>
+                    <label>Externista</label>
+                    <singularLabel>Externista</singularLabel>
+                    <pluralLabel>Externisté (aktivní)</pluralLabel>
+                    <icon>
+                        <cssClass>fa fa-id-card</cssClass>
+                        <color>Peru</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="b6fae4dd-e17e-4a4a-a6b8-71153fedd400"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+                <displayOrder>2200</displayOrder>
+            </objectCollectionView>
+
+            <objectCollectionView>
+                <identifier>externalUsersDisabled</identifier>
+                <displayOrder>2300</displayOrder>
+            </objectCollectionView>
+
+            <!-- Subordinates OU default hidden -->
+            <objectCollectionView>
+                <identifier>usersSubordinatesOU</identifier>
+                <type>UserType</type>
+                <visibility>hidden</visibility>
+            </objectCollectionView>
+
+            <!-- Subordinates OU modifiable-->
+            <objectCollectionView>
+                <identifier>usersSubordinates</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>false</includeDefaultColumns>
+                <display>
+                    <label>Podřízené účty v o.j.</label>
+                    <pluralLabel>Podřízené účty v o.j.</pluralLabel>
+                    <tooltip>Podřízené účty v o.j.</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="800effed-0e5a-4972-8225-2d1eabcf3fb3"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <displayOrder>2400</displayOrder>
+            </objectCollectionView>
+
+            <!-- Subordinates WP -->
+            <objectCollectionView>
+                <identifier>usersSubordinatesWP</identifier>
+                <type>UserType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Podřízené účty p.m.</label>
+                    <pluralLabel>Podřízené účty p.m.</pluralLabel>
+                    <tooltip>Podřízené účty p.m.</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="107ddad5-37f8-48fd-b7eb-f739590e3bf4"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Uživatelské jméno</label>
+                    </display>
+                </column>
+                <column>
+                    <name>personalNumber</name>
+                    <path>personalNumber</path>
+                    <display>
+                        <label>Os.č.</label>
+                    </display>
+                    <c:previousColumn>name</c:previousColumn>
+                </column>
+                <column>
+                    <name>givenName</name>
+                    <path>givenName</path>
+                    <display>
+                        <label>Křestní jméno</label>
+                    </display>
+                    <c:previousColumn>personalNumber</c:previousColumn>
+                </column>
+                <column>
+                    <name>familyName</name>
+                    <path>familyName</path>
+                    <display>
+                        <label>Příjmení</label>
+                    </display>
+                    <c:previousColumn>givenName</c:previousColumn>
+                </column>
+                <column>
+                    <name>emailAddress</name>
+                    <path>emailAddress</path>
+                    <display>
+                        <label>Pracovní email</label>
+                    </display>
+                    <c:previousColumn>familyName</c:previousColumn>
+                </column>
+                <column>
+                    <name>validFrom</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[if (object?.activation?.validFrom) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validFrom)
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost od</label>
+                    </display>
+                    <c:previousColumn>emailAddress</c:previousColumn>
+                </column>
+                <column>
+                    <name>validTo</name>
+                    <export>
+                        <expression>
+                            <script>
+                                <code>
+<![CDATA[if (object?.activation?.validTo) return basic.formatDateTime('dd. MM. yyyy', object?.activation?.validTo)
+]]>
+                                </code>
+                            </script>
+                        </expression>
+                    </export>
+                    <display>
+                        <label>Platnost do</label>
+                    </display>
+                    <c:previousColumn>validFrom</c:previousColumn>
+                </column>
+                <action>
+                    <name>Reset password</name>
+                    <display>
+                        <label>Reset hesla</label>
+                    </display>
+                    <taskTemplateRef xmlns:tns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                                     oid="d5274ad6-a4a8-4b95-a746-8ea64a64c3bc"
+                                     relation="org:default"
+                                     type="tns:TaskType">
+                    </taskTemplateRef>
+                </action>
+                <displayOrder>2500</displayOrder>
+            </objectCollectionView>
+
+            <!-- PPV role EKLIS -->
+            <objectCollectionView>
+                <identifier>ppv-roles-collection</identifier>
+                <type>RoleType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>false</includeDefaultColumns>
+                <column>
+                    <name>name</name>
+                    <path>name</path>
+                    <display>
+                        <label>Název</label>
+                    </display>
+                </column>
+                <column>
+                    <name>displayName</name>
+                    <path>displayName</path>
+                    <display>
+                        <label>Název poměru</label>
+                    </display>
+                    <previousColumn>name</previousColumn>
+                </column>
+                <column>
+                    <name>identifier</name>
+                    <path>identifier</path>
+                    <display>
+                        <label>Identifikátor</label>
+                    </display>
+                    <previousColumn>displayName</previousColumn>
+                </column>
+                <column>
+                    <name>personIdentifier</name>
+                    <path>extension/personIdentifier</path>
+                    <display>
+                        <label>Osobní číslo uživatele</label>
+                    </display>
+                    <previousColumn>identifier</previousColumn>
+                </column>
+                <column>
+                    <name>employment</name>
+                    <path>extension/employment</path>
+                    <display>
+                        <label>Číšlo funkce</label>
+                    </display>
+                    <previousColumn>personIdentifier</previousColumn>
+                </column>
+                <column>
+                    <name>isPrimary</name>
+                    <path>extension/isPrimaryEmployment</path>
+                    <display>
+                        <label>Je hlavní poměr?</label>
+                    </display>
+                    <previousColumn>employment</previousColumn>
+                </column>
+                <column>
+                    <name>isManager</name>
+                    <path>extension/isManager</path>
+                    <display>
+                        <label>Je vedoucí?</label>
+                    </display>
+                    <previousColumn>isPrimary</previousColumn>
+                </column>
+                <column>
+                    <name>superior</name>
+                    <path>extension/superior</path>
+                    <display>
+                        <label>Přímý nadřízený - ID</label>
+                    </display>
+                    <previousColumn>isManager</previousColumn>
+                </column>
+                <column>
+                    <name>orgUnitId</name>
+                    <path>extension/orgUnitId</path>
+                    <display>
+                        <label>Organizační jednotka - ID</label>
+                    </display>
+                    <previousColumn>superior</previousColumn>
+                </column>
+                <column>
+                    <name>workPlaceId</name>
+                    <path>extension/workPlaceId</path>
+                    <display>
+                        <label>Pracovní místo - ID</label>
+                    </display>
+                    <previousColumn>orgUnitId</previousColumn>
+                </column>
+                <display>
+                    <label>Pracovní poměr</label>
+                    <pluralLabel>Pracovní poměry</pluralLabel>
+                    <tooltip>Pracovní poměr</tooltip>
+                    <icon>
+                        <cssClass>fa fa-address-card</cssClass>
+                        <color>RoyalBlue</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="b1934c8b-8408-4a1d-824a-b8d237a3b8b5"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType"/>
+                </collection>
+            </objectCollectionView>
+
+            <!-- Login role -->
+            <objectCollectionView>
+                <identifier>loginRoles</identifier>
+                <type>RoleType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Účet v aplikaci</label>
+                    <pluralLabel>Účty v aplikacích</pluralLabel>
+                    <tooltip>Účet v aplikaci</tooltip>
+                    <icon>
+                        <cssClass>fa fa-plug</cssClass>
+                        <color>SeaGreen</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="f47b1cf8-e034-4363-b38f-589ec87893a1"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- IdM role -->
+            <objectCollectionView>
+                <identifier>idmRoles</identifier>
+                <type>RoleType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>IdM role</label>
+                    <pluralLabel>IdM role</pluralLabel>
+                    <tooltip>IdM role</tooltip>
+                    <icon>
+                        <cssClass>fa fa-university</cssClass>
+                        <color>DarkRed</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="79817067-94f8-4b93-9bc1-5949984608cf"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- App role -->
+            <objectCollectionView>
+                <identifier>appRoles</identifier>
+                <type>RoleType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <includeDefaultColumns>true</includeDefaultColumns>
+                <display>
+                    <label>Aplikační role</label>
+                    <pluralLabel>Aplikační role</pluralLabel>
+                    <tooltip>Aplikační role</tooltip>
+                    <icon>
+                        <cssClass>fa fa-sitemap</cssClass>
+                        <color>CornflowerBlue</color>
+                    </icon>
+                </display>
+                <collection>
+                    <collectionRef oid="9cb050bb-ec5c-466d-86c7-4abaaecac620"
+                                   relation="org:default"
+                                   type="c:ObjectCollectionType" />
+                </collection>
+            </objectCollectionView>
+
+            <!-- Recon tasks -->
+            <objectCollectionView>
+                <identifier>reconciliation-tasks-view</identifier>
+                <refreshInterval>30</refreshInterval>
+                <type>TaskType</type>
+                <applicableForOperation>modify</applicableForOperation>
+                <collection>
+                    <collectionRef oid="00000000-0000-0000-0000-000000000501" relation="org:default"
+                                   type="c:ArchetypeType"/>
+                </collection>
+            </objectCollectionView>
+        </c:objectCollectionViews>
+    </adminGuiConfiguration>
+
+
+    <indestructible>true</indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+
+</role>

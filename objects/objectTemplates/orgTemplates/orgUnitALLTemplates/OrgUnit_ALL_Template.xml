@@ -1,0 +1,44 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="73069a9c-5289-4e11-b099-cdcf65f7d028">
+    <name>Organizační jednotka (všechny): Šablona</name>
+    <description>Šablona pro všechny organizační jednotky – základní transformace dat</description>
+    <documentation>Základní šablona pro správu a transformaci všech typů organizačních jednotek v systému.
+Obsahuje mapování pro automatické generování jména organizační jednotky na základě zobrazovaného jména a identifikátoru.</documentation>
+
+    <mapping>
+        <name>Mapování názvu</name>
+        <description>Mapování pro generování unikátního jména organizační jednotky</description>
+        <documentation>Toto mapování generuje jméno organizační jednotky kombinací zobrazovaného názvu (displayName) a identifikátoru (identifier).
+Pokud jsou obě hodnoty přítomné, spojí je dvojtečkou. Odstraní nadbytečné mezery a speciální znaky.</documentation>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <source>
+            <path>$focus/displayName</path>
+        </source>
+        <source>
+            <path>$focus/identifier</path>
+        </source>
+        <expression>
+            <documentation>Script upravující generování jména objektu OrgUnit - kombinuje displayName a identifier, odstraňuje přebytečné znaky a mezery</documentation>
+            <script>
+                <relativityMode>absolute</relativityMode>
+                <code>
+<![CDATA[return [displayName?.orig, identifier]?.grep {
+    it != null
+}?.join(':')?.replaceAll(', ', ' ')?.replaceAll(',', ' ')?.trim()
+]]>
+                </code>
+            </script>
+        </expression>
+        <target>
+            <path>$focus/name</path>
+        </target>
+    </mapping>
+</objectTemplate>

@@ -1,0 +1,47 @@
+<objectTemplate
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3"
+        oid="7a06ce2d-6894-429a-b836-f53ed45b9cef">
+    <name>Externista: Šablona přiřazení</name>
+    <description>Šablona pro přiřazení archetypu a rolí externistům</description>
+    <documentation>Šablona definuje automatická přiřazení archetypu externisty a základní role všem nově vytvářeným účtům externistů.</documentation>
+
+    <mapping>
+        <name>Mapování archetypu externisty</name>
+        <description>Automatické přiřazení archetypu externisty</description>
+        <authoritative>true</authoritative>
+        <c:strength>strong</c:strength>
+        <expression>
+            <value>
+                <targetRef oid="90000004-1950-42b0-a2e8-3c2eb8a3a969"
+                           type="c:ArchetypeType" />
+            </value>
+        </expression>
+        <target>
+            <c:path>assignment</c:path>
+        </target>
+    </mapping>
+
+    <mapping>
+        <name>Přiřazení základní role externisty</name>
+        <description>Automatické přiřazení základní role všem externistům</description>
+        <authoritative>true</authoritative>
+        <strength>strong</strength>
+        <expression>
+            <value>
+                <targetRef
+                        oid="7efdb12d-7aa7-44a9-8ed8-a283407028ff"
+                        type="c:RoleType"
+                        relation="default" />
+            </value>
+        </expression>
+        <target>
+            <c:path>assignment</c:path>
+        </target>
+    </mapping>
+</objectTemplate>

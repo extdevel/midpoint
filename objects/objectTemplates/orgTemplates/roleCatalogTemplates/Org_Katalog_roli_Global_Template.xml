@@ -1,0 +1,19 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="50000061-d4e6-4a24-b0d7-606ab8088f5d">
+    <name>Katalog rolí: Globální šablona</name>
+    <description>Globální šablona pro katalog rolí - kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje všechny dílčí šablony pro katalog rolí:
+- Globální šablonu pro ALL (základní nastavení)
+- GUI Template (nastavení uživatelského rozhraní)
+- Role Catalog Template (mapování a logika katalogu)</documentation>
+
+   <!-- linky na ostatni templates -->
+   <includeRef oid="0296f864-7c2e-46ae-9e73-b1cd80b55bbb"/>
+   <includeRef oid="50000062-0b2a-40cd-9abe-f6e634e1149d"/>
+   <includeRef oid="50000063-da9f-40de-bc86-442084636738"/>
+</objectTemplate>

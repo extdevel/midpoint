@@ -1,0 +1,16 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                oid="4c21e208-922b-481d-85ed-f5afde35c788">
+    <name>Externista: Globální šablona</name>
+    <description>Globální šablona pro externisty – kombinuje všechny dílčí šablony</description>
+    <documentation>Globální šablona, která kombinuje GUI, přiřazení a základní šablonu pro externisty.</documentation>
+
+    <!-- linky na ostatni templates -->
+    <includeRef oid="86a7a992-90a9-4c68-bcc1-a70ac0a43155"/>
+    <includeRef oid="4e8b54aa-95c8-4043-be4d-d8bb18d2104a"/>
+    <includeRef oid="7a06ce2d-6894-429a-b836-f53ed45b9cef"/>
+</objectTemplate>

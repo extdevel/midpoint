@@ -1,0 +1,66 @@
+<role
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        oid="15aae36a-5225-425f-bf19-0981051800a1">
+    <name>IdM: Administrátor offline systému EPS</name>
+    <displayName>IdM: Administrátor offline systému EPS</displayName>
+    <description>Autorizační role pro správce offline systému EPS</description>
+    <documentation>Role definující administrátora offline systému EPS</documentation>
+    <assignment>
+        <targetRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                   relation="org:default"
+                   type="c:OrgType">
+            <!-- IdM role -->
+        </targetRef>
+    </assignment>
+    <parentOrgRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                  relation="org:default"
+                  type="c:OrgType">
+        <!-- IdM role -->
+    </parentOrgRef>
+    <roleMembershipRef oid="$(midpoint.kr.ou.idmRole.oid)"
+                       relation="org:default"
+                       type="c:OrgType">
+        <!-- IdM role -->
+    </roleMembershipRef>
+    <assignment>
+        <targetRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                   relation="org:default"
+                   type="c:ArchetypeType">
+            <!-- MŽP Role Archetype: IdM Role -->
+        </targetRef>
+    </assignment>
+    <archetypeRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                  relation="org:default"
+                  type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </archetypeRef>
+    <roleMembershipRef oid="98100002-9d08-40e1-aaa2-508673b1e4dd"
+                       relation="org:default"
+                       type="c:ArchetypeType">
+        <!-- MŽP Role Archetype: IdM Role -->
+    </roleMembershipRef>
+
+    <inducement>
+        <description>Autorizační role správce systému EPS</description>
+        <targetRef
+                oid="ce830c0a-bcb9-413f-b365-cc7e29b201d0"
+                type="c:RoleType"
+                relation="default" />
+        <focusType>UserType</focusType>
+        <orderConstraint>
+            <orderMin>1</orderMin>
+            <orderMax>unbounded</orderMax>
+        </orderConstraint>
+    </inducement>
+
+    <c:indestructible>true</c:indestructible>
+    <requestable>false</requestable>
+    <delegable>false</delegable>
+
+</role>

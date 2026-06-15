@@ -1,0 +1,214 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="315c0a95-45c8-4282-a2a3-c05b8e9a01f6">
+
+    <name>Report role a organizace</name>
+    <description>Přehled historie změn nad rolemi a organizacemi s informacemi o tom, kdo, kdy, co a proč změnu provedl.</description>
+    <documentation>Auditní log změn rolí a organizačních jednotek s detailním zaznamenáváním všech změn včetně iniciující osoby, času změny, obsahu změny a předpokládaného důvodu. Umožňuje sledovat vývoj rolí a org. struktury v čase.</documentation>
+
+    <assignment>
+       <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <filter>
+                <q:and>
+                    <q:greater>
+                        <q:path>timestamp</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$from</path>
+                        </expression>
+                    </q:greater>
+                    <q:less>
+                        <q:path>timestamp</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$to</path>
+                        </expression>
+                    </q:less>
+                    <q:ref>
+                        <q:path>targetRef</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$targetRef</path>
+                        </expression>
+                    </q:ref>
+                </q:and>
+            </filter>
+            <baseCollectionRef>
+                <collectionRef oid="c13d4a03-b5cd-4740-8aeb-b94c170c60c6" relation="org:default"
+                               type="c:ObjectCollectionType"/>
+            </baseCollectionRef>
+        </collection>
+        <view>
+            <column>
+                <name>timestampColumn</name>
+                <path>timestamp</path>
+                <display>
+                    <label>KDY</label>
+                </display>
+            </column>
+            <column>
+                <name>initiatorColumn</name>
+                <path>initiatorRef</path>
+                <display>
+                    <label>KDO</label>
+                </display>
+                <previousColumn>timestampColumn</previousColumn>
+            </column>
+            <column>
+                <name>eventTypeColumn</name>
+                <path>eventType</path>
+                <display>
+                    <label>CO</label>
+                </display>
+                <previousColumn>initiatorColumn</previousColumn>
+            </column>
+            <column>
+                <name>messageColumn</name>
+                <path>message</path>
+                <display>
+                    <label>PROC</label>
+                </display>
+                <previousColumn>eventTypeColumn</previousColumn>
+            </column>
+            <column>
+                <name>deltaColumn</name>
+                <path>delta</path>
+                <display>
+                    <label>Změna</label>
+                </display>
+                <previousColumn>messageColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.schema.DeltaConvertor
+import com.evolveum.midpoint.report.impl.ReportUtils
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ObjectDeltaOperationType
+
+
+ret = new ArrayList()
+for (ObjectDeltaOperationType deltaType : input) {
+    delta = DeltaConvertor.createObjectDeltaOperation(deltaType, true)
+    ret.add(ReportUtils.printDelta(delta))
+}
+
+return ret
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>eventStageColumn</name>
+                <path>eventStage</path>
+                <display>
+                    <label>STAV</label>
+                </display>
+                <previousColumn>messageColumn</previousColumn>
+            </column>
+            <column>
+                <name>kdeColumn</name>
+                <path>resourceOid</path>
+                <display>
+                    <label>KDE</label>
+                </display>
+                <previousColumn>eventStageColumn</previousColumn>
+            </column>
+            <column>
+                <name>targetColumn</name>
+                <path>targetRef</path>
+                <display>
+                    <label>CÍL</label>
+                </display>
+                <previousColumn>kdeColumn</previousColumn>
+            </column>
+            <column>
+                <name>outcomeColumn</name>
+                <path>outcome</path>
+                <display>
+                    <label>Výsledek</label>
+                </display>
+                <previousColumn>targetColumn</previousColumn>
+            </column>
+            <column>
+                <name>targetOwnerColumn</name>
+                <path>targetOwnerRef</path>
+                <display>
+                    <label>Vlastník cíle</label>
+                </display>
+                <previousColumn>targetColumn</previousColumn>
+            </column>
+            <column>
+                <name>changedItemColumn</name>
+                <path>changedItem</path>
+                <display>
+                    <label>Změněná položka</label>
+                </display>
+                <previousColumn>targetOwnerColumn</previousColumn>
+            </column>
+            <column>
+                <name>channelColumn</name>
+                <path>channel</path>
+                <display>
+                    <label>Kanál</label>
+                </display>
+                <previousColumn>changedItemColumn</previousColumn>
+            </column>
+        </view>
+        <parameter>
+            <name>from</name>
+            <type>dateTime</type>
+            <display>
+                <label>
+                    <t:orig>from</t:orig>
+                    <t:norm>from</t:norm>
+                    <t:translation>
+                        <t:key>AuditPopupPanel.dateFrom</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+        <parameter>
+            <name>to</name>
+            <type>dateTime</type>
+            <display>
+                <label>
+                    <t:orig>to</t:orig>
+                    <t:norm>to</t:norm>
+                    <t:translation>
+                        <t:key>AuditPopupPanel.dateTo</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+        <parameter>
+            <name>targetRef</name>
+            <type>c:ObjectReferenceType</type>
+            <display>
+                <label>
+                    <t:orig>targetRef</t:orig>
+                    <t:norm>targetref</t:norm>
+                    <t:translation>
+                        <t:key>AuditEventRecordType.targetRef</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+    </objectCollection>
+
+    <fileFormat>
+        <type>html</type>
+    </fileFormat>
+</report>

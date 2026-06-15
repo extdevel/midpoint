@@ -1,0 +1,155 @@
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+      xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3"
+      xmlns:api="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
+      xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+      oid="1ad89334-ad4a-48df-90b2-d3afcc61a067">
+    <name>Odebrat přiřazení a reference 7 dní po deaktivaci pracovníků</name>
+    <description>Čištění přiřazení a rozšiřujících vlastností pro deaktivované uživatele</description>
+    <documentation>
+        Tato úloha odstraňuje přiřazené role PPV a přiřazení organizací WorkPlace a OrgUnit,
+        jakož i vymazává rozšiřující vlastnosti extension/ppvMainRef, extension/ppvMainWorkPlaceRef a extension/ppvMainOrgUnitRef
+        pro deaktivované uživatele (activation/effectiveStatus == ActivationStatusType.DISABLED), kteří jsou deaktivováni 7 a více dní (activation/validTo >= 7D od nynějška).
+    </documentation>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002"
+              type="UserType" />
+    <binding>loose</binding>
+    <schedule>
+        <recurrence>recurring</recurrence>
+        <cronLikePattern>0 15 6 ? * *</cronLikePattern>
+        <misfireAction>executeImmediately</misfireAction>
+    </schedule>
+    <threadStopAction>restart</threadStopAction>
+    <executionState>runnable</executionState>
+    <schedulingState>ready</schedulingState>
+    <indestructible>true</indestructible>
+    <assignment>
+        <targetRef oid="00000000-0000-0000-0000-000000000509" relation="org:default" type="c:ArchetypeType">
+            <!-- Iterative bulk action task -->
+        </targetRef>
+        <activation>
+            <effectiveStatus>enabled</effectiveStatus>
+        </activation>
+    </assignment>
+    <activity>
+        <work>
+            <iterativeScripting>
+                <objects>
+                    <type>UserType</type>
+                    <query>
+                        <q:filter>
+                            <q:text>
+<![CDATA[name != "administrator" and
+activation/effectiveStatus="disabled" and
+activation/validTo <= `basic.roundDownToMidnight(basic.fromNow("-P7D"))`
+]]>
+                            </q:text>
+                        </q:filter>
+                    </query>
+                </objects>
+                <scriptExecutionRequest>
+                    <s:execute>
+                        <s:script>
+                            <code><![CDATA[import com.evolveum.midpoint.schema.util.ObjectTypeUtil
+import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.impl.delta.ObjectDeltaImpl
+import com.evolveum.midpoint.prism.impl.delta.builder.DeltaBuilder
+import com.evolveum.midpoint.model.api.ModelExecuteOptions
+import javax.xml.datatype.XMLGregorianCalendar
+import java.util.ArrayList
+import com.evolveum.midpoint.prism.PrismValue
+import javax.xml.namespace.QName
+import com.evolveum.midpoint.prism.delta.ObjectDelta
+
+
+if (input == null) {
+    return null
+}
+
+UserType user = (UserType) input
+
+if (!user || !user?.activation?.validTo) return
+
+List<ObjectDelta> cleanupDeltaList = new ArrayList()
+
+def assignmentsToDelete = []
+
+
+for (AssignmentType a in user?.getAssignment()) {
+    ObjectType ot = midpoint.resolveReferenceIfExists(a.targetRef)
+
+    // let see the object it is pointing to
+    if (ot == null) { // referenced object does not exist
+        removeAssignment = new AssignmentType()
+        removeAssignment.id = a.id
+        assignmentsToDelete.add(removeAssignment.asPrismContainerValue())
+        log.info('User: {}, going to purge assignment with non-existent target: {}({})', user.name, a.targetRef)
+        continue
+    }
+
+    // this is an archetype, then continue
+    if (a.getTargetRef().getType() == ArchetypeType.COMPLEX_TYPE) {
+        continue
+    }
+
+    assignmentsToDelete.add(a.clone().asPrismContainerValue())
+    log.info('User: {}, going to purge assignment: {} (targetRef = {})', user.name, ot?.name, a.targetRef)
+}
+
+// purge extension/ppvMainRef
+def ppvMainRefToDelete = ObjectTypeUtil.getExtensionReferenceValues(user, new QName("ppvMainRef"))?.collect { ppvMainRef ->
+    prismContext.itemFactory().createReferenceValue(ppvMainRef.oid, ppvMainRef.type)
+}
+ppvMainRefToDelete.each {
+    log.info('User: {}, going to purge ppvMainRef: {}', user.name, it)
+}
+
+// purge extension/ppvMainWorkPlaceRef
+def ppvMainWorkPlaceRefToDelete = ObjectTypeUtil.getExtensionReferenceValues(user, new QName("ppvMainWorkPlaceRef"))?.collect { ppvMainWorkPlaceRef ->
+    prismContext.itemFactory().createReferenceValue(ppvMainWorkPlaceRef.oid, ppvMainWorkPlaceRef.type)
+}
+ppvMainWorkPlaceRefToDelete.each {
+    log.info('User: {}, going to purge ppvMainWorkPlaceRef: {}', user.name, it)
+}
+
+// purge extension/ppvMainOrgUnitRef
+def ppvMainOrgUnitRefToDelete = ObjectTypeUtil.getExtensionReferenceValues(user, new QName("ppvMainOrgUnitRef"))?.collect { ppvMainOrgUnitRef ->
+    prismContext.itemFactory().createReferenceValue(ppvMainOrgUnitRef.oid, ppvMainOrgUnitRef.type)
+}
+ppvMainOrgUnitRefToDelete.each {
+    log.info('User: {}, going to purge ppvMainOrgUnitRef: {}', user.name, it)
+}
+
+
+def delta = prismContext.deltaFor(UserType.class)
+if (assignmentsToDelete) {
+    delta = delta.item(UserType.F_ASSIGNMENT).delete(assignmentsToDelete)
+}
+if (ppvMainRefToDelete) {
+    delta = delta.item(ObjectType.F_EXTENSION, "ppvMainRef").delete(ppvMainRefToDelete)
+}
+if (ppvMainWorkPlaceRefToDelete) {
+    delta = delta.item(ObjectType.F_EXTENSION, "ppvMainWorkPlaceRef").delete(ppvMainWorkPlaceRefToDelete)
+}
+if (ppvMainOrgUnitRefToDelete) {
+    delta = delta.item(ObjectType.F_EXTENSION, "ppvMainOrgUnitRef").delete(ppvMainOrgUnitRefToDelete)
+}
+
+if (assignmentsToDelete || ppvMainRefToDelete || ppvMainWorkPlaceRefToDelete || ppvMainOrgUnitRefToDelete) {
+    cleanupDeltaList.add(delta.asObjectDelta(input.oid))
+    midpoint.executeChanges(cleanupDeltaList)
+}
+]]></code>
+                        </s:script>
+                    </s:execute>
+                    <s:options>
+                        <s:continueOnAnyError>true</s:continueOnAnyError>
+                    </s:options>
+                </scriptExecutionRequest>
+            </iterativeScripting>
+        </work>
+    </activity>
+</task>

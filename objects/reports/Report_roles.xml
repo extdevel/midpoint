@@ -1,0 +1,236 @@
+<report
+        xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+        xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+        xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+        xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+        xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+        xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        oid="dd1dc700-4113-42ce-8574-0780a4460ed9">
+
+    <name>Report rolí</name>
+    <description>Zobrazení rolí s přímo i nepřímo přiřazenými identitami</description>
+    <documentation>Přehled všech rolí s detaily o jejich přiřazených identitách (přímo i nepřímo), případném organizačním zařazení, zdroji a ostatních vlastnostech. Umožňuje vidět kompletní obraz jednotlivých rolí a jejich vzájemných vztahů.</documentation>
+
+    <assignment>
+       <targetRef oid="5c766bda-9329-42db-a729-6fcd8443806d" relation="org:default" type="c:ArchetypeType"/>
+    </assignment>
+
+    <objectCollection>
+        <collection>
+            <filter>
+                <q:and>
+                    <q:ref>
+                        <q:path>assignment/targetRef</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$organizationRef</path>
+                        </expression>
+                    </q:ref>
+                    <q:ref>
+                        <q:path>assignment/targetRef</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$roleRef</path>
+                        </expression>
+                    </q:ref>
+                    <q:ref>
+                        <q:path>assignment/construction/resourceRef</q:path>
+                        <expression>
+                            <queryInterpretationOfNoValue>filterAll</queryInterpretationOfNoValue>
+                            <path>$resourceRef</path>
+                        </expression>
+                    </q:ref>
+                </q:and>
+            </filter>
+        </collection>
+        <view>
+            <column>
+                <name>displayNameColumn</name>
+                <path>displayName</path>
+            </column>
+            <column>
+                <name>usersColumn</name>
+                <display>
+                    <label>Uživatelé</label>
+                </display>
+                <previousColumn>displayNameColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+import com.evolveum.midpoint.prism.query.ObjectQuery
+
+
+ObjectQuery query = prismContext.queryFor(UserType.class)
+        .item(FocusType.F_ROLE_MEMBERSHIP_REF).ref(object?.oid)
+        .build()
+def allUsers = midpoint.repositoryService.searchObjects(UserType.class, query, null, midpoint.getCurrentResult()).getList()
+
+if (!allUsers) return null
+
+list = new ArrayList()
+allUsers?.each {
+    list.add(basic.stringify(it?.name))
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>orgColumn</name>
+                <path>roleMembershipRef</path>
+                <display>
+                    <label>Nadřazená organizace</label>
+                </display>
+                <previousColumn>usersColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+if (!input) return null
+
+list = new ArrayList()
+input?.grep {
+    it.getType()?.equals(OrgType.COMPLEX_TYPE)
+}?.collect {
+    def org = report.resolveObject(OrgType.class, it.getOid())
+    OU_ARCHETYPE_OID = '4b6220ba-ebf5-42b7-9d77-d30159f7cdbe'
+    boolean hasOuArchetype = mzpUtils.execute("hasArchetype", ["object": org, "archetypeOid": OU_ARCHETYPE_OID])
+    if (hasOuArchetype) {
+        list.add(basic.stringify(org?.name))
+    }
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>wpColumn</name>
+                <path>roleMembershipRef</path>
+                <display>
+                    <label>Nadřazené pracovní místo</label>
+                </display>
+                <previousColumn>orgColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+
+
+if (!input) return null
+
+list = new ArrayList()
+input?.grep {
+    it.getType()?.equals(OrgType.COMPLEX_TYPE)
+}?.collect {
+    def org = report.resolveObject(OrgType.class, it.getOid())
+    WP_ARCHETYPE_OID = '1df87d68-d72e-4594-8831-b83a69ee2639'
+    boolean hasWpArchetype = mzpUtils.execute("hasArchetype", ["object": org, "archetypeOid": WP_ARCHETYPE_OID])
+    if (hasWpArchetype) {
+        list.add(basic.stringify(org?.name))
+    }
+}
+
+return list
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <column>
+                <name>accountColumn</name>
+                <path>linkRef</path>
+                <display>
+                    <label>Název projekce(Koncový systém)</label>
+                </display>
+                <previousColumn>wpColumn</previousColumn>
+                <export>
+                    <expression>
+                        <script>
+                            <code>
+<![CDATA[import com.evolveum.midpoint.schema.SelectorOptions
+import com.evolveum.midpoint.schema.GetOperationOptions
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ShadowType
+
+
+if (input != null) {
+    list = new ArrayList()
+    for (linkRef in input) {
+        shadow = midpoint.repositoryService.getObject(ShadowType.class, linkRef.getOid(), SelectorOptions.createCollection(GetOperationOptions.createNoFetch().resolveNames(true)), midpoint.getCurrentResult())?.asObjectable()
+        list.add(shadow?.getName()?.getOrig() + " (" + shadow?.getResourceRef()?.getTargetName()?.getOrig() + ")")
+    }
+
+    return list
+}
+]]>
+                            </code>
+                        </script>
+                    </expression>
+                </export>
+            </column>
+            <type>RoleType</type>
+        </view>
+        <parameter>
+            <name>organizationRef</name>
+            <type>c:ObjectReferenceType</type>
+            <targetType>c:OrgType</targetType>
+            <display>
+                <label>
+                    <t:orig>organization</t:orig>
+                    <t:norm>organization</t:norm>
+                    <t:translation>
+                        <t:key>ObjectTypeGuiDescriptor.org</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+        <parameter>
+            <name>roleRef</name>
+            <type>c:ObjectReferenceType</type>
+            <targetType>c:RoleType</targetType>
+            <display>
+                <label>
+                    <t:orig>role</t:orig>
+                    <t:norm>role</t:norm>
+                    <t:translation>
+                        <t:key>ObjectTypeGuiDescriptor.role</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+        <parameter>
+            <name>resourceRef</name>
+            <type>c:ObjectReferenceType</type>
+            <targetType>c:ResourceType</targetType>
+            <display>
+                <label>
+                    <t:orig>resource</t:orig>
+                    <t:norm>resource</t:norm>
+                    <t:translation>
+                        <t:key>ObjectTypeGuiDescriptor.resource</t:key>
+                    </t:translation>
+                </label>
+            </display>
+        </parameter>
+    </objectCollection>
+
+    <fileFormat>
+        <type>html</type>
+    </fileFormat>
+</report>

@@ -1,0 +1,17 @@
+<objectCollection xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                  xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+                  xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+                  xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                  xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+                  xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  oid="f338fb20-db87-47e7-a0c0-49d18e978b75">
+    <name>Organizační jednotky: Pracovní místa</name>
+    <description>Kolekce pracovních míst</description>
+    <documentation>Kolekce všech pracovních míst (Work Place) importovaných z EKLIS. Obsahuje všechna pracovní místa mající archetyp "MŽP Work Place Archetype".</documentation>
+    <type>OrgType</type>
+    <filter>
+        <q:text>archetypeRef/@/name="Archetyp MŽP: Pracovní místo"</q:text>
+    </filter>
+</objectCollection>
